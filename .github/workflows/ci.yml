@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# The website is checked out next to the backend (marketplace-apis), the same layout as
+# locally: `pnpm gen:api` reads ../marketplace-apis/docs/openapi.json.
+defaults:
+  run:
+    working-directory: marketplace-website
+
+jobs:
+  quality:
+    name: Lint, types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: marketplace-website
+      - uses: actions/checkout@v4
+        with:
+          repository: dev-ashir768/bazarify-marketplace-apis
+          path: marketplace-apis
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: marketplace-website/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: marketplace-website/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: API types match the backend's OpenAPI
+        run: |
+          pnpm gen:api
+          git diff --exit-code -- types/api.d.ts || {
+            echo "::error::types/api.d.ts is out of date with marketplace-apis/docs/openapi.json. Run pnpm gen:api and commit."
+            exit 1
+          }
+
+  build:
+    name: Build and smoke test (against the real API)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: bazarify
+          POSTGRES_PASSWORD: bazarify
+          POSTGRES_DB: bazarify
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bazarify" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+      opensearch:
+        image: opensearchproject/opensearch:2.17.1
+        env:
+          discovery.type: single-node
+          DISABLE_SECURITY_PLUGIN: "true"
+          DISABLE_INSTALL_DEMO_CONFIG: "true"
+          OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+        ports: ["9200:9200"]
+        options: >-
+          --health-cmd "curl -sf http://localhost:9200/_cluster/health" --health-interval 10s
+          --health-timeout 5s --health-retries 20
+    env:
+      # Backend (throwaway CI values, same as the API repo's CI)
+      APP_ENV: test
+      DATABASE_URL: postgresql+asyncpg://bazarify:bazarify@localhost:5432/bazarify
+      REDIS_URL: redis://localhost:6379/0
+      OPENSEARCH_URL: http://localhost:9200
+      SECRET_KEY: ci-only-secret-key-not-used-anywhere-else-0123456789abcdef
+      CREDENTIALS_ENCRYPTION_KEY: rQ1n0kq3cX5S7m1o3Xb1C2l3a4b5c6d7e8f9g0h1i2k=
+      # Website
+      API_URL: http://localhost:8000/api/v1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: marketplace-website
+      - uses: actions/checkout@v4
+        with:
+          repository: dev-ashir768/bazarify-marketplace-apis
+          path: marketplace-apis
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: marketplace-apis/uv.lock
+      - name: Start the API with demo data
+        working-directory: marketplace-apis
+        run: |
+          uv sync --frozen
+          uv run alembic upgrade head
+          PYTHONPATH=. uv run python scripts/seed_demo.py
+          nohup uv run uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://localhost:8000/health && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/api.log"; exit 1
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: marketplace-website/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: marketplace-website/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Smoke test the main pages
+        run: |
+          nohup pnpm start --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
+          slug="$(curl -sf 'http://localhost:8000/api/v1/products/search?limit=1' | jq -r '.items[0].slug')"
+          fail=0
+          for page in / "/search?q=gadget" "/products/$slug" /cart /wishlist /track-order /api/v1/categories; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$page")"
+            echo "$code $page"
+            [ "$code" = 200 ] || fail=1
+          done
+          # Product pages stream, so a missing product can't change the 200 status; Next.js marks it
+          # noindex and renders the not-found page instead.
+          missing="$(curl -s http://localhost:3000/products/no-such-product)"
+          if echo "$missing" | grep -q 'name="robots" content="noindex"' && echo "$missing" | grep -q 'Page not found'; then
+            echo "ok  /products/no-such-product (not-found page, noindex)"
+          else
+            echo "FAIL /products/no-such-product should render the not-found page with noindex"; fail=1
+          fi
+          [ "$fail" = 0 ] || { tail -50 "$RUNNER_TEMP/web.log"; exit 1; }
