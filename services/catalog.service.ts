@@ -4,7 +4,6 @@
  */
 import { cacheLife } from "next/cache";
 
-import { banners } from "@/config/banners";
 import { api, apiOrNull, type Schemas } from "@/lib/api/client";
 import { fetchCatalog, type ProductFilters, type ProductPage } from "@/lib/api/catalog";
 import { mapCategory, mapDetail, mapListItem, mapRating, mapReview, mapStore } from "@/lib/api/mappers";
@@ -57,10 +56,6 @@ export async function getCategories(): Promise<Category[]> {
   cacheLife("hours");
   const res = await api<Schemas["CategoryOut"][]>("/categories");
   return res.map(mapCategory);
-}
-
-export async function getHomeBanners() {
-  return banners;
 }
 
 export async function getProductReviews(

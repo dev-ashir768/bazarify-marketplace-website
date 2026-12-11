@@ -57,7 +57,10 @@ export function MarketplaceSection({ firstPage, stores, categories, pageSize = 1
     initialData: unfiltered ? { pages: [firstPage], pageParams: [0] } : undefined,
     placeholderData: keepPreviousData,
   });
-  const results = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const results = useMemo(() => {
+    const seen = new Set<string>();
+    return (query.data?.pages.flatMap((p) => p.items) ?? []).filter((p) => !seen.has(p.id) && seen.add(p.id));
+  }, [query.data]);
 
   // Slider runs from 0 to the most expensive product, rounded up to the next 1,000.
   const priceBounds = useMemo(
