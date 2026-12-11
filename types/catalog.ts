@@ -87,5 +87,8 @@ export type Banner = {
   id: string;
   image: string;
   alt: string;
-  href: string;
+  /** Site path ("/search?q=…") or external https URL; no link when absent. */
+  href?: string;
 };
+
+export type HomeBanners = { hero: Banner[]; side: [Banner[], Banner[]] };

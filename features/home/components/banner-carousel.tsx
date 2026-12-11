@@ -55,7 +55,7 @@ export function BannerCarousel({
       <CarouselContent className="ml-0 h-full">
         {slides.map((slide, index) => (
           <CarouselItem key={slide.id} className="h-full pl-0">
-            <Link href={slide.href} className={cn("relative block", slideClassName)}>
+            <BannerLink href={slide.href} className={cn("relative block", slideClassName)}>
               <Image
                 src={slide.image}
                 alt={slide.alt}
@@ -64,7 +64,7 @@ export function BannerCarousel({
                 sizes={sizes}
                 className="object-cover"
               />
-            </Link>
+            </BannerLink>
           </CarouselItem>
         ))}
       </CarouselContent>
@@ -84,5 +84,21 @@ export function BannerCarousel({
         </div>
       )}
     </Carousel>
+  );
+}
+
+function BannerLink({ href, className, children }: { href?: string; className: string; children: React.ReactNode }) {
+  if (!href) return <div className={className}>{children}</div>;
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a href={href} className={className} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   );
 }
