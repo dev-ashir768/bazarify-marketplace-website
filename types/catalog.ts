@@ -50,7 +50,6 @@ export type Product = {
   /** Not tracked by the backend yet; 0 hides the "sold" label. */
   soldCount: number;
   category: { name: string; path: string } | null;
-  brand: string | null;
   /** Labels of the variants, when there is more than one to choose from. */
   sizes?: string[];
   /** Filled on the product page (detail); list items don't carry them. */
