@@ -1,18 +1,5 @@
 import { z } from "zod";
 
-export const cities = [
-  "Karachi",
-  "Lahore",
-  "Islamabad",
-  "Rawalpindi",
-  "Faisalabad",
-  "Multan",
-  "Peshawar",
-  "Quetta",
-  "Hyderabad",
-  "Sialkot",
-] as const;
-
 /** 03XXXXXXXXX or +923XXXXXXXXX, spaces and dashes allowed. */
 const pakistaniMobile = /^(\+92|0)3\d{9}$/;
 
@@ -24,7 +11,8 @@ export const shippingSchema = z.object({
     .string()
     .transform((value) => value.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(pakistaniMobile, "Enter a valid mobile number, e.g. 03001234567")),
-  city: z.enum(cities, { error: "Select your city" }),
+  // The list comes from the API (Orio's delivery cities); the dropdown only allows those.
+  city: z.string({ error: "Select your city" }).trim().min(1, "Select your city").max(100),
   address: z.string().trim().min(8, "Enter your full address").max(200),
 });
 

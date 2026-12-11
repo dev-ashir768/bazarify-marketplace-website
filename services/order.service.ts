@@ -44,6 +44,11 @@ export async function placeOrder(
   return { id: order.number, trackingToken: order.tracking_token ?? null };
 }
 
+/** Cities orders can be delivered to (checkout dropdown). */
+export function getCheckoutCities(): Promise<Schemas["CitiesOut"]> {
+  return api<Schemas["CitiesOut"]>("/checkout/cities");
+}
+
 /** Guest tracking: by the token from the confirmation link/email, or by order number + phone. */
 export function trackOrder(number: string, auth: { token?: string; phone?: string }): Promise<TrackedOrder> {
   return api<TrackedOrder>("/orders/track", { query: { number, token: auth.token, phone: auth.phone } });

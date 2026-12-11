@@ -4,7 +4,9 @@ import { Controller, useFormContext } from "react-hook-form";
 
 import { OutlinedSelect } from "@/components/shared/outlined-select";
 import { OutlinedInput } from "@/components/shared/outlined-field";
-import { cities, type ShippingFormInput } from "@/schemas/checkout.schema";
+import { type ShippingFormInput } from "@/schemas/checkout.schema";
+
+import { useCities } from "../hooks/use-cities";
 
 export function ShippingForm() {
   const {
@@ -12,6 +14,7 @@ export function ShippingForm() {
     control,
     formState: { errors },
   } = useFormContext<ShippingFormInput>();
+  const { cities, isLoading: citiesLoading, isError: citiesError } = useCities();
 
   return (
     <section aria-labelledby="shipping-heading" className="space-y-6">
@@ -48,8 +51,8 @@ export function ShippingForm() {
               onChange={field.onChange}
               onBlur={field.onBlur}
               inputRef={field.ref}
-              placeholder="Select city"
-              noOptionsText="City not found"
+              placeholder={citiesLoading ? "Loading cities…" : "Select or type your city"}
+              noOptionsText={citiesError ? "Couldn't load cities. Refresh the page." : citiesLoading ? "Loading cities…" : "City not found"}
               error={fieldState.error?.message}
             />
           )}

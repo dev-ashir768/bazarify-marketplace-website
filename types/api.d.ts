@@ -1178,6 +1178,7 @@ export interface paths {
         /**
          * Reindex
          * @description Full rebuild into a new index with an atomic alias swap (no search downtime).
+         *     One at a time: 409 while a rebuild is queued or running.
          */
         post: operations["reindex_api_v1_admin_search_reindex_post"];
         delete?: never;
@@ -1833,6 +1834,26 @@ export interface paths {
         };
         /** List Categories */
         get: operations["list_categories_api_v1_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkout/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Checkout Cities
+         * @description Cities a customer can deliver to (the checkout dropdown). Cached on the server for hours.
+         */
+        get: operations["checkout_cities_api_v1_checkout_cities_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3080,6 +3101,16 @@ export interface components {
             path: string;
             /** Slug */
             slug: string;
+        };
+        /** CitiesOut */
+        CitiesOut: {
+            /** Cities */
+            cities: string[];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "orio" | "fallback";
         };
         /**
          * CredentialsIn
@@ -4832,6 +4863,46 @@ export interface components {
             search_id?: string | null;
             /** Total */
             total: number;
+        };
+        /** SearchStatus */
+        SearchStatus: {
+            /** Available */
+            available: boolean;
+            /** Cluster Status */
+            cluster_status?: string | null;
+            /**
+             * Db Searchable Products
+             * @default 0
+             */
+            db_searchable_products: number;
+            /**
+             * Documents
+             * @default 0
+             */
+            documents: number;
+            /** Error */
+            error?: string | null;
+            /**
+             * In Sync
+             * @default false
+             */
+            in_sync: boolean;
+            /** Index */
+            index?: string | null;
+            /** Index Mapping Version */
+            index_mapping_version?: number | null;
+            /** Mapping Version */
+            mapping_version?: number | null;
+            /**
+             * Outdated
+             * @default false
+             */
+            outdated: boolean;
+            /**
+             * Rebuilding
+             * @default false
+             */
+            rebuilding: boolean;
         };
         /** SourceOut */
         SourceOut: {
@@ -8468,9 +8539,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SearchStatus"];
                 };
             };
             /** @description Error (any 4xx/5xx) */
@@ -9876,6 +9945,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryOut"][];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    checkout_cities_api_v1_checkout_cities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitiesOut"];
                 };
             };
             /** @description Error (any 4xx/5xx) */
