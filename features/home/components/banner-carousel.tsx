@@ -41,6 +41,8 @@ export function BannerCarousel({
     };
   }, [api]);
 
+  if (!slides.length) return null;
+
   return (
     <Carousel
       setApi={setApi}

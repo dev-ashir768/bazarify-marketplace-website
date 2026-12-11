@@ -9,7 +9,6 @@ import { fetchCatalog, type ProductFilters, type ProductPage } from "@/lib/api/c
 import { mapCategory, mapDetail, mapListItem, mapRating, mapReview, mapStore } from "@/lib/api/mappers";
 export type { ProductFilters, ProductPage };
 
-import { fallbackBanners } from "@/config/banners";
 import type {
   Banner,
   Category,
@@ -78,22 +77,19 @@ async function fetchStorefrontBanners(): Promise<Schemas["StorefrontBanners"]> {
   return api<Schemas["StorefrontBanners"]>("/banners"); // a failure throws, and isn't cached
 }
 
-/**
- * Home page banners managed in the admin portal. A slot with nothing uploaded (or an API that
- * can't be reached) keeps the built-in artwork, so the home page never shows an empty slider.
- */
+/** Home page banners from the admin portal. Empty slots stay empty (no fake artwork). */
 export async function getHomeBanners(): Promise<HomeBanners> {
+  const empty: HomeBanners = { hero: [], side: [[], []] };
   let res: Schemas["StorefrontBanners"];
   try {
     res = await fetchStorefrontBanners();
   } catch {
-    return fallbackBanners;
+    return empty;
   }
   const map = (items: Schemas["BannerOut"][]): Banner[] =>
     items.map((b) => ({ id: b.id, image: b.image_url, alt: b.alt_text, href: b.link_url ?? undefined }));
-  const pick = (items: Schemas["BannerOut"][], fallback: Banner[]) => (items.length ? map(items) : fallback);
   return {
-    hero: pick(res.hero, fallbackBanners.hero),
-    side: [pick(res.side_top, fallbackBanners.side[0]), pick(res.side_bottom, fallbackBanners.side[1])],
+    hero: map(res.hero),
+    side: [map(res.side_top), map(res.side_bottom)],
   };
 }
