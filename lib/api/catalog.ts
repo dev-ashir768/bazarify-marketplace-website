@@ -1,0 +1,40 @@
+import { api, type Schemas } from "@/lib/api/client";
+import { mapListItem } from "@/lib/api/mappers";
+import type { ProductWithStore } from "@/types/catalog";
+
+export type ProductFilters = {
+  q?: string;
+  category?: string | null;
+  store?: string | null;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: "relevance" | "price_asc" | "price_desc" | "newest" | "rating" | "popularity";
+  limit?: number;
+  offset?: number;
+};
+
+export type ProductPage = { items: ProductWithStore[]; total: number; maxPrice: number | null };
+
+/** Search/browse request; usable on the server and in the browser (no caching here). */
+export async function fetchCatalog(f: ProductFilters, headers?: HeadersInit): Promise<ProductPage> {
+  const res = await api<Schemas["SearchResponse"]>("/products/search", {
+    query: {
+      q: f.q,
+      category: f.category,
+      store: f.store,
+      min_price: f.minPrice,
+      max_price: f.maxPrice,
+      sort: f.sort ?? (f.q ? "relevance" : "popularity"),
+      facets: true,
+      limit: f.limit ?? 24,
+      offset: f.offset ?? 0,
+    },
+    headers,
+  });
+  return {
+    items: res.items.map(mapListItem),
+    total: res.total,
+    maxPrice: res.facets?.price?.max != null ? Number(res.facets.price.max) : null,
+  };
+}
+
