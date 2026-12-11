@@ -105,7 +105,9 @@ jobs:
           uv sync --frozen
           uv run alembic upgrade head
           PYTHONPATH=. uv run python scripts/seed_demo.py
-          nohup uv run uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
+          # Run from the venv, not `uv run`: a long-lived uv process keeps the uv cache locked and
+          # setup-uv's post-job cache prune then times out.
+          nohup .venv/bin/uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://localhost:8000/health && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/api.log"; exit 1
       - uses: pnpm/action-setup@v4
