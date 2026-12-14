@@ -13,6 +13,7 @@ import type { Category, Store } from "@/types/catalog";
 
 import { PickerDialog } from "./picker-dialog";
 import { PriceFilterPopover, type PriceRange } from "./price-filter-popover";
+import { StoreProductSections } from "./store-product-sections";
 
 type BrowseMode = "product" | "store";
 type OpenDialog = "picker" | null;
@@ -35,15 +36,14 @@ export function MarketplaceSection({ firstPage, stores, categories, pageSize = 1
   const [price, setPrice] = useState<PriceRange>({});
   const [dialog, setDialog] = useState<OpenDialog>(null);
 
-  // Filtering and paging happen in the backend search; the server-rendered first page is
-  // reused while no filter is set.
+  // Product Wise: flat catalog infinite query. Store Wise uses per-store shelves instead.
   const filters = {
-    category: mode === "product" ? (categories.find((c) => c.id === categoryId)?.path ?? null) : null,
-    store: mode === "store" ? (stores.find((s) => s.id === storeId)?.slug ?? null) : null,
+    category: categories.find((c) => c.id === categoryId)?.path ?? null,
+    store: null as string | null,
     minPrice: price.min,
     maxPrice: price.max,
   };
-  const unfiltered = !filters.category && !filters.store && price.min === undefined && price.max === undefined;
+  const unfiltered = !filters.category && price.min === undefined && price.max === undefined;
 
   const query = useInfiniteQuery({
     queryKey: queryKeys.products.list({ ...filters, pageSize }),
@@ -56,6 +56,7 @@ export function MarketplaceSection({ firstPage, stores, categories, pageSize = 1
     },
     initialData: unfiltered ? { pages: [firstPage], pageParams: [0] } : undefined,
     placeholderData: keepPreviousData,
+    enabled: mode === "product",
   });
   const results = useMemo(() => {
     const seen = new Set<string>();
@@ -119,29 +120,42 @@ export function MarketplaceSection({ firstPage, stores, categories, pageSize = 1
         </div>
       </div>
 
-      <div aria-busy={query.isFetching} className={cn("transition-opacity", query.isPlaceholderData && "opacity-60")}>
-        {query.isError ? (
-          <p role="alert" className="rounded-2xl bg-surface p-6 text-center text-ink-muted">
-            We couldn&apos;t load products. Please try again.
-          </p>
-        ) : query.isPending ? (
-          <div className="h-96 animate-pulse rounded-3xl bg-surface" />
-        ) : (
-          <ProductGrid products={results} priorityCount={5} emptyMessage="No products match these filters." />
-        )}
-      </div>
-
-      {query.hasNextPage && (
-        <div className="w-full flex justify-center pt-4 max-w-80 mx-auto">
-          <button
-            type="button"
-            disabled={query.isFetchingNextPage}
-            onClick={() => void query.fetchNextPage()}
-            className="inline-flex h-14.5 w-full items-center justify-center md:rounded-lg rounded-md bg-surface hover:bg-surface/70 px-6 text-base font-medium text-ink"
+      {mode === "store" ? (
+        <StoreProductSections stores={stores} selectedStoreId={storeId} price={price} pageSize={pageSize} />
+      ) : (
+        <>
+          <div
+            aria-busy={query.isFetching}
+            className={cn("transition-opacity", query.isPlaceholderData && "opacity-60")}
           >
-            {query.isFetchingNextPage ? "Loading…" : "View More"}
-          </button>
-        </div>
+            {query.isError ? (
+              <p role="alert" className="rounded-2xl bg-surface p-6 text-center text-ink-muted">
+                We couldn&apos;t load products. Please try again.
+              </p>
+            ) : query.isPending ? (
+              <div className="h-96 animate-pulse rounded-3xl bg-surface" />
+            ) : (
+              <ProductGrid
+                products={results}
+                priorityCount={5}
+                emptyMessage="No products match these filters."
+              />
+            )}
+          </div>
+
+          {query.hasNextPage && (
+            <div className="mx-auto flex w-full max-w-80 justify-center pt-4">
+              <button
+                type="button"
+                disabled={query.isFetchingNextPage}
+                onClick={() => void query.fetchNextPage()}
+                className="inline-flex h-14.5 w-full items-center justify-center rounded-md bg-surface px-6 text-base font-medium text-ink hover:bg-surface/70 md:rounded-lg"
+              >
+                {query.isFetchingNextPage ? "Loading…" : "View More"}
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {mode === "product" ? (

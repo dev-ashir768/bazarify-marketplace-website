@@ -6,6 +6,8 @@ export const queryKeys = {
   products: {
     all: ["products"] as const,
     list: (filters: Record<string, unknown> = {}) => ["products", "list", filters] as const,
+    storeShelf: (storeSlug: string, filters: Record<string, unknown> = {}) =>
+      ["products", "store-shelf", storeSlug, filters] as const,
     detail: (slug: string) => ["products", "detail", slug] as const,
   },
   orders: {

@@ -16,11 +16,11 @@ export default async function HomePage() {
       <HeroBanners hero={banners.hero} side={banners.side}>
         <TrustBadges />
       </HeroBanners>
-      <Suspense fallback={null}>
-        <PersonalRows />
-      </Suspense>
       <Suspense fallback={<div aria-busy="true" className="h-96 animate-pulse rounded-3xl bg-surface" />}>
         <Marketplace />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PersonalRows />
       </Suspense>
     </div>
   );
