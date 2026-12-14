@@ -2,6 +2,7 @@
 
 import { HeartIcon } from "lucide-react";
 
+import { trackEvent } from "@/lib/api/events";
 import { cn } from "@/lib/utils";
 
 import { useWishlistStore } from "../wishlist-store";
@@ -24,9 +25,10 @@ export function WishlistButton({ productId, productName, className }: WishlistBu
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        // Guest wishlists live in the browser; the backend records wishlist events itself
-        // (and refuses them from clients) once wishlists sync for signed-in customers.
+        // Guest list stays in localStorage; also emit analytics events so admin dashboards count them.
+        const nextSaved = !saved;
         toggle(productId);
+        trackEvent(nextSaved ? "wishlist_add" : "wishlist_remove", productId, {}, "home");
       }}
       className={cn(
         "grid place-items-center rounded-full bg-white text-ink shadow-sm transition-transform hover:scale-105 size-10",

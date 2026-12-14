@@ -7,9 +7,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import { api, apiOrNull, type Schemas } from "@/lib/api/client";
-import { fetchCatalog, type ProductFilters, type ProductPage } from "@/lib/api/catalog";
+import { fetchCatalog, SEARCH_PAGE_SIZE, type ProductFilters, type ProductPage } from "@/lib/api/catalog";
 import { mapCategory, mapDetail, mapListItem, mapRating, mapReview, mapStore } from "@/lib/api/mappers";
 export type { ProductFilters, ProductPage };
+export { SEARCH_PAGE_SIZE };
 
 import type {
   Banner,
@@ -28,8 +29,6 @@ export async function searchCatalog(filters: ProductFilters = {}): Promise<Produ
   cacheTag("catalog");
   return fetchCatalog(filters);
 }
-
-export const SEARCH_PAGE_SIZE = 48;
 
 /** Uncached: each request needs its own `search_id` for click analytics. */
 export async function searchProducts(query: string, page = 1): Promise<ProductPage> {

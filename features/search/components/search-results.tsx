@@ -6,9 +6,8 @@ import { SearchXIcon } from "lucide-react";
 
 import { routes } from "@/config/routes";
 import { ProductGrid } from "@/features/product/components/product-grid";
-import { fetchCatalog } from "@/lib/api/catalog";
+import { fetchCatalog, SEARCH_PAGE_SIZE } from "@/lib/api/catalog";
 import { sessionHeaders } from "@/lib/api/session";
-import { SEARCH_PAGE_SIZE } from "@/services/catalog.service";
 
 /** Client search so X-Session-Id is sent and each result page gets a real search_id for CTR. */
 export function SearchResults({ query, page }: { query: string; page: number }) {

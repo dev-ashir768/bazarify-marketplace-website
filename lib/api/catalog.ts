@@ -2,6 +2,9 @@ import { api, type Schemas } from "@/lib/api/client";
 import { mapListItem } from "@/lib/api/mappers";
 import type { ProductWithStore } from "@/types/catalog";
 
+/** Shared with search UI (safe for client + server imports). */
+export const SEARCH_PAGE_SIZE = 48;
+
 export type ProductFilters = {
   q?: string;
   category?: string | null;
