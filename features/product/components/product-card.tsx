@@ -58,7 +58,7 @@ export function ProductCard({ product, priority = false, tracking }: ProductCard
       <Link
         href={routes.product(product.slug)}
         aria-label={product.name}
-        className="absolute inset-0 z-[1]"
+        className="absolute inset-0 z-1"
         onPointerDown={trackClick}
         onClick={trackClick}
       />
@@ -77,14 +77,14 @@ export function ProductCard({ product, priority = false, tracking }: ProductCard
         <DiscountBadge
           price={product.price}
           compareAtPrice={product.compareAtPrice}
-          className="absolute top-2.5 left-2.5 z-[2] xl:top-3.5 xl:left-3"
+          className="absolute top-2.5 left-2.5 z-2 xl:top-3.5 xl:left-3"
         />
         <WishlistButton
           productId={product.id}
           productName={product.name}
-          className="absolute top-2 right-2 z-[2] xl:top-2"
+          className="absolute top-2 right-2 z-2 xl:top-2"
         />
-        <ProductCardActions product={product} className="absolute top-14 right-2 z-[2]" />
+        <ProductCardActions product={product} className="absolute top-14 right-2 z-2" />
       </div>
 
       <div className="relative z-0 mt-3 flex flex-col gap-2 xl:mt-3.5 xl:gap-2.5">
