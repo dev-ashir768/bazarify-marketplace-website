@@ -54,7 +54,7 @@ public/images/            brand/, banners/, products/
   - Local UI state (dialogs, filters) → `useState`.
 - **Forms:** React Hook Form + `zodResolver`. The schema lives in `schemas/`, and types come from `z.input` (form values) / `z.output` (cleaned payload) — never hand-written twice.
 - **Devtools:** the TanStack Query Devtools button shows bottom-right in development only.
-- **Next 16 rules:** cache service reads with `"use cache"` + `cacheLife`. Any component that reads `params`, `searchParams`, `cookies` or `headers` must sit inside `<Suspense>`.
+- **Next 16 rules:** cache service reads with `"use cache"` + `cacheLife` + `cacheTag`. Admin mutations bust tags via `POST /api/revalidate` (shared `REVALIDATE_SECRET` with the API). Any component that reads `params`, `searchParams`, `cookies` or `headers` must sit inside `<Suspense>`.
 
 ## Connecting the API later
 
