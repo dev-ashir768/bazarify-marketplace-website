@@ -29,12 +29,12 @@ function Row({ title, path }: { title: string; path: string }) {
   );
 }
 
-/** "Recently viewed" and "Picked for you": hidden until there is something to show. */
+/** "Recently viewed" and "Recommended for you": hidden until there is something to show. */
 export function PersonalRows() {
   return (
     <>
       <Row title="Recently Viewed" path="/recommendations/recently-viewed" />
-      <Row title="Picked For You" path="/recommendations" />
+      <Row title="Recommended for You" path="/recommendations" />
     </>
   );
 }
