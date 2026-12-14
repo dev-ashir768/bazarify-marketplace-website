@@ -81,7 +81,7 @@ export function mapDetail(p: Schemas["ProductDetail"]): ProductWithStore {
       : [];
 
   const specs = Object.entries({ ...p.attributes, ...p.specifications })
-    .filter(([, v]) => v != null && v !== "" && typeof v !== "object")
+    .filter(([k, v]) => v != null && v !== "" && typeof v !== "object" && !isInternalAttr(k))
     .map(([k, v]) => ({ title: humanize(k), text: String(v) }));
 
   return {
@@ -143,5 +143,7 @@ export function mapRating(s: Schemas["RatingSummary"]): RatingBreakdown {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const humanize = (k: string) => k.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+/** Sync metadata stored in attributes (orio_type, etc.) — hide from storefront. */
+const isInternalAttr = (k: string) => /^(orio|provider)_/i.test(k);
 
 export type { Product };
