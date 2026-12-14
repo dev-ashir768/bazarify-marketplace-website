@@ -13,7 +13,13 @@ export type ProductFilters = {
   offset?: number;
 };
 
-export type ProductPage = { items: ProductWithStore[]; total: number; maxPrice: number | null };
+export type ProductPage = {
+  items: ProductWithStore[];
+  total: number;
+  maxPrice: number | null;
+  /** Present when `q` was set; send back on click as `context.search_id`. */
+  searchId: string | null;
+};
 
 /** Search/browse request; usable on the server and in the browser (no caching here). */
 export async function fetchCatalog(f: ProductFilters, headers?: HeadersInit): Promise<ProductPage> {
@@ -35,6 +41,7 @@ export async function fetchCatalog(f: ProductFilters, headers?: HeadersInit): Pr
     items: res.items.map(mapListItem),
     total: res.total,
     maxPrice: res.facets?.price?.max != null ? Number(res.facets.price.max) : null,
+    searchId: res.search_id ?? null,
   };
 }
 

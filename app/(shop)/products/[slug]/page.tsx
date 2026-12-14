@@ -65,7 +65,11 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
         <h2 id="related-heading" className="text-2xl font-semibold text-ink">
           You May Also Like
         </h2>
-        <ProductGrid products={related} emptyMessage="No similar products yet." />
+        <ProductGrid
+          products={related}
+          emptyMessage="No similar products yet."
+          tracking={{ source: "recommendation", context: { rec_kind: "related" } }}
+        />
       </section>
     </div>
   );

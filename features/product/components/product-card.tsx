@@ -1,8 +1,12 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 
 import { routes } from "@/config/routes";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
+import { trackEvent } from "@/lib/api/events";
+import type { Schemas } from "@/lib/api/client";
 import type { ProductWithStore } from "@/types/catalog";
 
 import { DiscountBadge, SavingsPill } from "./badges";
@@ -10,12 +14,19 @@ import { PriceTag } from "./price-tag";
 import { ProductCardActions } from "./product-card-actions";
 import { RatingStars } from "./rating-stars";
 
+export type ProductCardTracking = {
+  source: Schemas["EventSource"];
+  context?: Record<string, unknown>;
+};
+
 type ProductCardProps = {
   product: ProductWithStore;
   priority?: boolean;
+  /** List click attribution (search / recommendation analytics). */
+  tracking?: ProductCardTracking;
 };
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
+export function ProductCard({ product, priority = false, tracking }: ProductCardProps) {
   const image = product.images[0];
 
   return (
@@ -41,13 +52,18 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           productName={product.name}
           className="absolute top-2 right-2 z-10 xl:top-2"
         />
-        {/* Cart + quick view under the heart (top 8px + 40px heart + 8px gap). */}
         <ProductCardActions product={product} className="absolute top-14 right-2 z-10" />
       </div>
 
       <div className="mt-3 flex flex-col gap-2 xl:mt-3.5 xl:gap-2.5">
         <h3 className="line-clamp-1 text-ink-muted text-base">
-          <Link href={routes.product(product.slug)} className="after:absolute after:inset-0">
+          <Link
+            href={routes.product(product.slug)}
+            className="after:absolute after:inset-0"
+            onClick={() => {
+              if (tracking) trackEvent("click", product.id, tracking.context ?? {}, tracking.source);
+            }}
+          >
             {product.name}
           </Link>
         </h3>

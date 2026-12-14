@@ -93,6 +93,7 @@ function StoreShelf({ store, price, pageSize, priorityCount = 0 }: StoreShelfPro
           products={products}
           priorityCount={priorityCount}
           emptyMessage={`No products from ${store.name}.`}
+          tracking={{ source: "home", context: { store: store.slug } }}
         />
       )}
 

@@ -31,8 +31,9 @@ export async function searchCatalog(filters: ProductFilters = {}): Promise<Produ
 
 export const SEARCH_PAGE_SIZE = 48;
 
+/** Uncached: each request needs its own `search_id` for click analytics. */
 export async function searchProducts(query: string, page = 1): Promise<ProductPage> {
-  return searchCatalog({ q: query, limit: SEARCH_PAGE_SIZE, offset: (page - 1) * SEARCH_PAGE_SIZE });
+  return fetchCatalog({ q: query, limit: SEARCH_PAGE_SIZE, offset: (page - 1) * SEARCH_PAGE_SIZE });
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductWithStore | null> {

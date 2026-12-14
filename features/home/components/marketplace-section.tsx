@@ -139,6 +139,10 @@ export function MarketplaceSection({ firstPage, stores, categories, pageSize = 1
                 products={results}
                 priorityCount={5}
                 emptyMessage="No products match these filters."
+                tracking={{
+                  source: filters.category ? "category" : "home",
+                  context: filters.category ? { category: filters.category } : {},
+                }}
               />
             )}
           </div>
