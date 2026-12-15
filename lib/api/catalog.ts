@@ -12,6 +12,7 @@ export type ProductFilters = {
   minPrice?: number;
   maxPrice?: number;
   sort?: "relevance" | "price_asc" | "price_desc" | "newest" | "rating" | "popularity";
+  diversify?: "category" | null;
   limit?: number;
   offset?: number;
 };
@@ -34,6 +35,7 @@ export async function fetchCatalog(f: ProductFilters, headers?: HeadersInit): Pr
       min_price: f.minPrice,
       max_price: f.maxPrice,
       sort: f.sort ?? (f.q ? "relevance" : "popularity"),
+      diversify: f.diversify ?? undefined,
       facets: true,
       limit: f.limit ?? 24,
       offset: f.offset ?? 0,

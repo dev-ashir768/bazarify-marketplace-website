@@ -43,11 +43,14 @@ export function MarketplaceSection({ firstPage, stores, categories, pageSize = 1
   const [dialog, setDialog] = useState<OpenDialog>(null);
 
   // Product Wise: flat catalog infinite query. Store Wise uses per-store shelves instead.
+  const categoryPath = categories.find((c) => c.id === categoryId)?.path ?? null;
   const filters = {
-    category: categories.find((c) => c.id === categoryId)?.path ?? null,
+    category: categoryPath,
     store: null as string | null,
     minPrice: price.min,
     maxPrice: price.max,
+    // Mix root categories on the unfiltered home browse (1 from each by popularity).
+    diversify: (categoryPath ? null : "category") as "category" | null,
   };
   const unfiltered = !filters.category && price.min === undefined && price.max === undefined;
 

@@ -45,7 +45,7 @@ async function HomeHero() {
 
 async function Marketplace() {
   const [firstPage, stores, categories] = await Promise.all([
-    searchCatalog({ limit: PAGE_SIZE }),
+    searchCatalog({ limit: PAGE_SIZE, diversify: "category" }),
     getStores(),
     getCategories(),
   ]);
