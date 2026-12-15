@@ -53,7 +53,7 @@ export async function getRelatedProducts(productId: string): Promise<ProductWith
 
 export async function getStores(): Promise<Store[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("minutes");
   cacheTag("stores");
   const res = await api<Schemas["StorePage"]>("/stores", { query: { limit: 100 } });
   return res.items.map(mapStore);
@@ -61,7 +61,7 @@ export async function getStores(): Promise<Store[]> {
 
 export async function getCategories(): Promise<Category[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("minutes");
   cacheTag("categories");
   const res = await api<Schemas["CategoryOut"][]>("/categories");
   return res.map(mapCategory);
