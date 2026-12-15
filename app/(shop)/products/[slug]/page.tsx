@@ -34,11 +34,6 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [{ reviews, breakdown }, related] = await Promise.all([
-    getProductReviews(product.id),
-    getRelatedProducts(product.id),
-  ]);
-
   return (
     <div className="container py-10">
       <ProductViewTracker productId={product.id} />
@@ -57,20 +52,46 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
           <ProductInfo product={product} />
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <ProductReviews reviews={reviews} breakdown={breakdown} />
+          <Suspense fallback={<ReviewsSkeleton />}>
+            <ProductReviewsSlot productId={product.id} />
+          </Suspense>
         </div>
       </div>
 
-      <section aria-labelledby="related-heading" className="mt-12 space-y-6">
-        <h2 id="related-heading" className="text-2xl font-semibold text-ink">
-          You May Also Like
-        </h2>
-        <ProductGrid
-          products={related}
-          emptyMessage="No similar products yet."
-          tracking={{ source: "recommendation", context: { rec_kind: "related" } }}
-        />
-      </section>
+      <Suspense fallback={null}>
+        <RelatedSlot productId={product.id} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ProductReviewsSlot({ productId }: { productId: string }) {
+  const { reviews, breakdown } = await getProductReviews(productId);
+  return <ProductReviews reviews={reviews} breakdown={breakdown} />;
+}
+
+async function RelatedSlot({ productId }: { productId: string }) {
+  const related = await getRelatedProducts(productId);
+  return (
+    <section aria-labelledby="related-heading" className="mt-12 space-y-6">
+      <h2 id="related-heading" className="text-2xl font-semibold text-ink">
+        You May Also Like
+      </h2>
+      <ProductGrid
+        products={related}
+        emptyMessage="No similar products yet."
+        tracking={{ source: "recommendation", context: { rec_kind: "related" } }}
+      />
+    </section>
+  );
+}
+
+function ReviewsSkeleton() {
+  return (
+    <div aria-busy="true" className="animate-pulse space-y-4">
+      <div className="h-6 w-40 rounded bg-surface" />
+      <div className="h-24 rounded-2xl bg-surface" />
+      <div className="h-24 rounded-2xl bg-surface" />
     </div>
   );
 }

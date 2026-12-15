@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { ProductGrid } from "@/features/product/components/product-grid";
@@ -25,9 +25,30 @@ type StoreShelfProps = {
   pageSize: number;
   /** Eager-load images only on the first shelf. */
   priorityCount?: number;
+  /** First shelves fetch immediately; the rest wait until near the viewport. */
+  eager?: boolean;
 };
 
-function StoreShelf({ store, price, pageSize, priorityCount = 0 }: StoreShelfProps) {
+function StoreShelf({ store, price, pageSize, priorityCount = 0, eager = false }: StoreShelfProps) {
+  const rootRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(eager);
+
+  useEffect(() => {
+    if (active) return;
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setActive(true);
+        io.disconnect();
+      },
+      { rootMargin: "240px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [active]);
+
   const filters = {
     store: store.slug,
     minPrice: price.min,
@@ -53,6 +74,7 @@ function StoreShelf({ store, price, pageSize, priorityCount = 0 }: StoreShelfPro
       const loaded = pages.reduce((n, p) => n + p.items.length, 0);
       return loaded < last.total ? loaded : undefined;
     },
+    enabled: active,
   });
 
   const products = useMemo(() => {
@@ -64,13 +86,13 @@ function StoreShelf({ store, price, pageSize, priorityCount = 0 }: StoreShelfPro
 
   const total = query.data?.pages[0]?.total ?? store.itemCount;
 
-  // Hide shelves that truly have nothing for the current filters.
-  if (!query.isPending && !query.isError && products.length === 0) {
+  // Hide shelves that truly have nothing for the current filters (only after a real fetch).
+  if (active && !query.isPending && !query.isError && products.length === 0) {
     return null;
   }
 
   return (
-    <section aria-labelledby={`store-shelf-${store.id}`} className="space-y-5">
+    <section ref={rootRef} aria-labelledby={`store-shelf-${store.id}`} className="space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={`store-shelf-${store.id}`} className="text-xl font-semibold text-ink xl:text-2xl">
           {store.name}
@@ -82,12 +104,12 @@ function StoreShelf({ store, price, pageSize, priorityCount = 0 }: StoreShelfPro
         )}
       </div>
 
-      {query.isError ? (
+      {!active || query.isPending ? (
+        <div className="h-64 animate-pulse rounded-3xl bg-surface" />
+      ) : query.isError ? (
         <p role="alert" className="rounded-2xl bg-surface p-6 text-center text-ink-muted">
           Couldn&apos;t load products from {store.name}.
         </p>
-      ) : query.isPending ? (
-        <div className="h-64 animate-pulse rounded-3xl bg-surface" />
       ) : (
         <ProductGrid
           products={products}
@@ -138,6 +160,7 @@ export function StoreProductSections({
           price={price}
           pageSize={pageSize}
           priorityCount={index === 0 ? 5 : 0}
+          eager={index < 2}
         />
       ))}
     </div>

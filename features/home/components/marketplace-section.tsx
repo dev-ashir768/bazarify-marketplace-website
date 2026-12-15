@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 
@@ -13,7 +14,12 @@ import type { Category, Store } from "@/types/catalog";
 
 import { PickerDialog } from "./picker-dialog";
 import { PriceFilterPopover, type PriceRange } from "./price-filter-popover";
-import { StoreProductSections } from "./store-product-sections";
+
+/** Store Wise is a separate chunk — not downloaded until the user switches tabs. */
+const StoreProductSections = dynamic(
+  () => import("./store-product-sections").then((m) => ({ default: m.StoreProductSections })),
+  { loading: () => <div aria-busy="true" className="h-96 animate-pulse rounded-3xl bg-surface" /> },
+);
 
 type BrowseMode = "product" | "store";
 type OpenDialog = "picker" | null;

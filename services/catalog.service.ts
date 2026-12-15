@@ -3,6 +3,7 @@
  * only; the backend shape is translated in lib/api/mappers.ts.
  *
  * Tags pair with POST /api/revalidate (called by the API after admin catalog mutations).
+ * Profiles (browse / product / shelf) live in next.config.ts → cacheLife.
  */
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -25,7 +26,7 @@ import type {
 /** Search/browse. Without a query it lists the catalog (sorted by popularity by default). */
 export async function searchCatalog(filters: ProductFilters = {}): Promise<ProductPage> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("browse");
   cacheTag("catalog");
   return fetchCatalog(filters);
 }
@@ -37,7 +38,7 @@ export async function searchProducts(query: string, page = 1): Promise<ProductPa
 
 export async function getProductBySlug(slug: string): Promise<ProductWithStore | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("product");
   cacheTag("product", "catalog");
   const p = await apiOrNull<Schemas["ProductDetail"]>(`/products/${encodeURIComponent(slug)}`);
   return p ? mapDetail(p) : null;
@@ -45,7 +46,7 @@ export async function getProductBySlug(slug: string): Promise<ProductWithStore |
 
 export async function getRelatedProducts(productId: string): Promise<ProductWithStore[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("product");
   cacheTag("product", "catalog");
   const res = await api<Schemas["RecommendationsOut"]>(`/products/${productId}/related`, { query: { limit: 10 } });
   return res.items.map(mapListItem);
@@ -53,7 +54,7 @@ export async function getRelatedProducts(productId: string): Promise<ProductWith
 
 export async function getStores(): Promise<Store[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("shelf");
   cacheTag("stores");
   const res = await api<Schemas["StorePage"]>("/stores", { query: { limit: 100 } });
   return res.items.map(mapStore);
@@ -61,7 +62,7 @@ export async function getStores(): Promise<Store[]> {
 
 export async function getCategories(): Promise<Category[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("shelf");
   cacheTag("categories");
   const res = await api<Schemas["CategoryOut"][]>("/categories");
   return res.map(mapCategory);
@@ -71,7 +72,7 @@ export async function getProductReviews(
   productId: string,
 ): Promise<{ reviews: Review[]; breakdown: RatingBreakdown }> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("shelf");
   cacheTag("reviews");
   const res = await api<Schemas["ReviewPage"]>(`/products/${productId}/reviews`, {
     query: { sort: "helpful", limit: 6 },
@@ -81,7 +82,7 @@ export async function getProductReviews(
 
 async function fetchStorefrontBanners(): Promise<Schemas["StorefrontBanners"]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("shelf");
   cacheTag("banners");
   return api<Schemas["StorefrontBanners"]>("/banners"); // a failure throws, and isn't cached
 }

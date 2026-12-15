@@ -35,13 +35,22 @@ export function withQuery(path: string, query?: Query): string {
   return qs ? `${path}?${qs}` : path;
 }
 
+/** Abort hung API calls (slow VPS / cross-region) so RSC and client queries don't stick forever. */
+const FETCH_TIMEOUT_MS = 15_000;
+
 export async function api<T>(
   path: string,
   init: RequestInit & { query?: Query; json?: unknown } = {},
 ): Promise<T> {
-  const { query, json, headers, ...rest } = init;
+  const { query, json, headers, signal, ...rest } = init;
+  // Prefer AbortSignal.any when both caller + timeout apply; timeout alone is fine for 99% of calls.
+  const timed =
+    signal && typeof AbortSignal.any === "function"
+      ? AbortSignal.any([signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)])
+      : (signal ?? AbortSignal.timeout(FETCH_TIMEOUT_MS));
   const res = await fetch(base() + withQuery(path, query), {
     ...rest,
+    signal: timed,
     headers: {
       Accept: "application/json",
       ...(json !== undefined && { "Content-Type": "application/json" }),
