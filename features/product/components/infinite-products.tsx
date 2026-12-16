@@ -23,7 +23,7 @@ type Props = {
   failed: React.ReactNode;
 };
 
-function GridSkeleton({ count = 10 }: { count?: number }) {
+export function GridSkeleton({ count = 10 }: { count?: number }) {
   return (
     <div
       aria-busy="true"

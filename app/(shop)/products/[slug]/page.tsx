@@ -72,6 +72,7 @@ async function ProductReviewsSlot({ productId }: { productId: string }) {
 
 async function RelatedSlot({ productId }: { productId: string }) {
   const related = await getRelatedProducts(productId);
+  if (related.length === 0) return null; // nothing in stock to suggest: no empty section
   return (
     <section aria-labelledby="related-heading" className="mt-12 space-y-6">
       <h2 id="related-heading" className="text-2xl font-semibold text-ink">
@@ -79,7 +80,6 @@ async function RelatedSlot({ productId }: { productId: string }) {
       </h2>
       <ProductGrid
         products={related}
-        emptyMessage="No similar products yet."
         tracking={{ source: "recommendation", context: { rec_kind: "related" } }}
       />
     </section>

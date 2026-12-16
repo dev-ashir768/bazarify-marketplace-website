@@ -3799,6 +3799,8 @@ export interface components {
         };
         /** ForYouPreviewIn */
         ForYouPreviewIn: {
+            /** Email */
+            email?: string | null;
             /** Limit */
             limit?: number | null;
             /** Owner */
@@ -3810,7 +3812,7 @@ export interface components {
         ForYouSettings: {
             /**
              * Default Limit
-             * @default 12
+             * @default 10
              */
             default_limit: number;
             /**
@@ -11876,7 +11878,8 @@ export interface operations {
     for_you_api_v1_recommendations_get: {
         parameters: {
             query?: {
-                limit?: number;
+                /** @description Defaults to the admin's For You setting */
+                limit?: number | null;
             };
             header?: {
                 "x-session-id"?: string | null;
