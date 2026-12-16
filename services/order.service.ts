@@ -1,6 +1,7 @@
 /**
  * Checkout and order tracking (browser-side; guests, cash on delivery).
  */
+import { ACCOUNT_API } from "@/services/account.service";
 import { api, type Schemas } from "@/lib/api/client";
 import { sessionHeaders } from "@/lib/api/session";
 import type { CartItem, PlaceOrderInput, PlacedOrder } from "@/types/order";
@@ -25,7 +26,9 @@ export async function placeOrder(
   input: PlaceOrderInput & { expectedTotal?: string; idempotencyKey: string },
 ): Promise<PlacedOrder> {
   const { shipping } = input;
+  // Through the account proxy: a signed-in shopper's order is linked to their account, a guest's isn't.
   const order = await api<Schemas["PlacedOrderOut"]>("/checkout/orders", {
+    prefix: ACCOUNT_API,
     method: "POST",
     headers: { "Idempotency-Key": input.idempotencyKey, ...sessionHeaders() },
     json: {

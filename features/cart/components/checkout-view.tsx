@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +16,10 @@ import {
 } from "@/schemas/checkout.schema";
 
 import { ApiError } from "@/lib/api/client";
+
+import { listAddresses } from "@/services/account.service";
+import { useQuery } from "@tanstack/react-query";
+import { accountKeys, useAccount } from "@/features/account/hooks";
 
 import { calculateTotals, useCartStore } from "../cart-store";
 import { usePlaceOrder } from "../hooks/use-place-order";
@@ -46,6 +50,27 @@ export function CheckoutView() {
     defaultValues: emptyShipping,
     mode: "onTouched",
   });
+
+  // Signed in: fill the form from the profile and the default saved address (once, never over typing).
+  const { user } = useAccount();
+  const addresses = useQuery({ queryKey: accountKeys.addresses, queryFn: listAddresses, enabled: Boolean(user) });
+  const prefilled = useRef(false);
+  const { reset, getValues, formState } = form;
+  useEffect(() => {
+    if (prefilled.current || !user || !addresses.isSuccess) return;
+    prefilled.current = true;
+    const a = addresses.data.find((x) => x.is_default) ?? addresses.data[0];
+    const [first = "", ...rest] = (a?.name ?? user.full_name ?? "").trim().split(/\s+/);
+    const keep = (k: keyof ShippingFormInput, v: string) => (formState.dirtyFields[k] ? getValues(k) : v);
+    reset({
+      firstName: keep("firstName", first),
+      lastName: keep("lastName", rest.join(" ")),
+      email: keep("email", user.email),
+      phone: keep("phone", a?.phone ?? user.phone ?? ""),
+      city: keep("city", a?.city ?? "") as ShippingFormInput["city"],
+      address: keep("address", a?.address_line ?? ""),
+    });
+  }, [user, addresses.isSuccess, addresses.data, reset, getValues, formState]);
 
   if (!hydrated) {
     return <div aria-busy="true" className="h-150 animate-pulse rounded-3xl bg-surface" />;
@@ -101,7 +126,18 @@ export function CheckoutView() {
         onSubmit={onSubmit}
         className="grid items-start gap-8 lg:grid-cols-[minmax(0,780px)_minmax(0,850px)] lg:justify-between"
       >
-        <ShippingForm />
+        <div className="space-y-4">
+          {user === null && (
+            <p className="rounded-xl bg-surface px-4 py-3 text-sm text-ink-muted">
+              Have an account?{" "}
+              <Link href={routes.login("/cart")} className="font-medium text-brand hover:underline">
+                Sign in
+              </Link>{" "}
+              to fill this in for you — or just continue as a guest.
+            </p>
+          )}
+          <ShippingForm />
+        </div>
         <div className="space-y-3">
           <OrderPanel
             items={items}

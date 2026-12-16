@@ -6,6 +6,8 @@ export const routes = {
   checkoutSuccess: (orderNumber: string, token?: string | null) =>
     `/checkout/success?order=${encodeURIComponent(orderNumber)}${token ? `&token=${encodeURIComponent(token)}` : ""}`,
   wishlist: "/wishlist",
+  login: (next?: string) => (next ? `/account/login?next=${encodeURIComponent(next)}` : "/account/login"),
+  account: "/account",
   search: (query?: string) => (query ? `/search?q=${encodeURIComponent(query)}` : "/search"),
   trackOrder: "/track-order",
   trackOrderFor: (orderNumber: string, token?: string | null) =>

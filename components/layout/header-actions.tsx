@@ -3,9 +3,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeartIcon, ShoppingCartIcon } from "lucide-react";
+import { HeartIcon, ShoppingCartIcon, UserIcon } from "lucide-react";
 
 import { routes } from "@/config/routes";
+import { useAccount } from "@/features/account/hooks";
 import { selectCartCount, useCartStore } from "@/features/cart/cart-store";
 import { useWishlistStore } from "@/features/wishlist/wishlist-store";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,13 @@ function HeaderLinks({ pathname }: { pathname: string | null }) {
   const cartCount = useCartStore(selectCartCount);
   const wishlistCount = useWishlistStore((state) => state.ids.length);
 
+  const { user } = useAccount();
+  const firstName = (user?.full_name ?? user?.email ?? "").split(/[\s@]/)[0];
+
   const links = [
+    user
+      ? { href: routes.account, label: firstName || "Account", Icon: UserIcon, count: 0 }
+      : { href: routes.login(), label: "Sign in", Icon: UserIcon, count: 0 },
     { href: routes.wishlist, label: "Wishlist", Icon: HeartIcon, count: wishlistCount },
     { href: routes.cart, label: "My Cart", Icon: ShoppingCartIcon, count: cartCount },
   ];

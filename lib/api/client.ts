@@ -40,15 +40,15 @@ const FETCH_TIMEOUT_MS = 15_000;
 
 export async function api<T>(
   path: string,
-  init: RequestInit & { query?: Query; json?: unknown } = {},
+  init: RequestInit & { query?: Query; json?: unknown; prefix?: string } = {},
 ): Promise<T> {
-  const { query, json, headers, signal, ...rest } = init;
+  const { query, json, headers, signal, prefix, ...rest } = init;
   // Prefer AbortSignal.any when both caller + timeout apply; timeout alone is fine for 99% of calls.
   const timed =
     signal && typeof AbortSignal.any === "function"
       ? AbortSignal.any([signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)])
       : (signal ?? AbortSignal.timeout(FETCH_TIMEOUT_MS));
-  const res = await fetch(base() + withQuery(path, query), {
+  const res = await fetch((prefix ?? base()) + withQuery(path, query), {
     ...rest,
     signal: timed,
     headers: {

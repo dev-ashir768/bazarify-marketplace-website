@@ -12,6 +12,7 @@ import { ApiError } from "@/lib/api/client";
 import { formatDate, formatPrice } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
+import { getMyOrder } from "@/services/account.service";
 import { trackOrder, type TrackedOrder } from "@/services/order.service";
 
 const statusLabel: Record<string, string> = {
@@ -43,11 +44,13 @@ export function TrackOrderView() {
   const token = params.get("token") ?? undefined;
   const [phone, setPhone] = useState<string | undefined>();
 
+  // Opened from "My orders": the signed-in shopper's own order, no phone or token needed.
+  const mine = params.get("mine") === "1";
   const auth = token ? { token } : phone ? { phone } : null;
   const query = useQuery({
-    queryKey: [...queryKeys.orders.detail(number), auth],
-    queryFn: () => trackOrder(number, auth!),
-    enabled: Boolean(number && auth),
+    queryKey: [...queryKeys.orders.detail(number), mine ? "mine" : auth],
+    queryFn: () => (mine ? getMyOrder(number) : trackOrder(number, auth!)),
+    enabled: Boolean(number && (mine || auth)),
     retry: false,
   });
 

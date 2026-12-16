@@ -255,6 +255,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/backups/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Backup Settings */
+        get: operations["get_backup_settings_api_v1_admin_backups_settings_get"];
+        /**
+         * Put Backup Settings
+         * @description Schedule + how many to keep. The backup service reads it within ~30 seconds.
+         */
+        put: operations["put_backup_settings_api_v1_admin_backups_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backups/{kind}/{stamp}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Backup
+         * @description Removes one backup. The backup service deletes the files within ~30 seconds; the backup
+         *     disappears from the list straight away. (Audited like every other change.)
+         */
+        delete: operations["delete_backup_api_v1_admin_backups__kind___stamp__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/banners": {
         parameters: {
             query?: never;
@@ -439,6 +481,27 @@ export interface paths {
         get: operations["cache_stats_api_v1_admin_images_cache_stats_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/images/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reprocess Images
+         * @description Download and check many images again (e.g. every "Inaccessible" one after a vendor fixed
+         *     their links). Queued on the images worker; the list shows them as processing meanwhile.
+         */
+        post: operations["reprocess_images_api_v1_admin_images_reprocess_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1728,6 +1791,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Google Login
+         * @description "Continue with Google": send the ID token the Google button returned. Creates the shopper
+         *     account on first use, links it to an existing one with the same (verified) email, and returns
+         *     our own tokens. Staff accounts are refused: they use their password on the portal.
+         */
+        post: operations["google_login_api_v1_auth_google_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -2392,6 +2477,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Addresses */
+        get: operations["list_addresses_api_v1_users_addresses_get"];
+        put?: never;
+        /** Add Address */
+        post: operations["add_address_api_v1_users_addresses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/addresses/{address_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Address */
+        delete: operations["delete_address_api_v1_users_addresses__address_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Address */
+        patch: operations["update_address_api_v1_users_addresses__address_id__patch"];
+        trace?: never;
+    };
     "/api/v1/users/orders": {
         parameters: {
             query?: never;
@@ -2437,7 +2558,8 @@ export interface paths {
         put?: never;
         /**
          * Change Password
-         * @description Changes the password and signs out every other device. Returns new tokens for this one.
+         * @description Changes the password (or sets the first one for a Google sign-up) and signs out every other
+         *     device. Returns new tokens for this one.
          */
         post: operations["change_password_api_v1_users_password_post"];
         delete?: never;
@@ -2460,7 +2582,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Profile */
+        /**
+         * Update Profile
+         * @description Only the fields sent change; `phone` of "" or null removes it.
+         */
         patch: operations["update_profile_api_v1_users_profile_patch"];
         trace?: never;
     };
@@ -2544,6 +2669,74 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddressIn */
+        AddressIn: {
+            /** Address Line */
+            address_line: string;
+            /** Area */
+            area?: string | null;
+            /** City */
+            city: string;
+            /**
+             * Is Default
+             * @default false
+             */
+            is_default: boolean;
+            /** Label */
+            label?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Postal Code */
+            postal_code?: string | null;
+        };
+        /** AddressOut */
+        AddressOut: {
+            /** Address Line */
+            address_line: string;
+            /** Area */
+            area: string | null;
+            /** City */
+            city: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Default */
+            is_default: boolean;
+            /** Label */
+            label: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Postal Code */
+            postal_code: string | null;
+        };
+        /**
+         * AddressUpdateIn
+         * @description Only the fields sent change. `is_default` can only be turned on (pick another to move it).
+         */
+        AddressUpdateIn: {
+            /** Address Line */
+            address_line?: string | null;
+            /** Area */
+            area?: string | null;
+            /** City */
+            city?: string | null;
+            /** Is Default */
+            is_default?: boolean | null;
+            /** Label */
+            label?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Postal Code */
+            postal_code?: string | null;
+        };
         /** AdminBannerOut */
         AdminBannerOut: {
             /** Alt Text */
@@ -3007,6 +3200,39 @@ export interface components {
             /** Size Bytes */
             size_bytes: number;
         };
+        /** BackupSettings */
+        BackupSettings: {
+            /**
+             * Daily Time
+             * @default 02:30
+             */
+            daily_time: string;
+            /**
+             * Keep Daily
+             * @default 7
+             */
+            keep_daily: number;
+            /**
+             * Keep Monthly
+             * @default 6
+             */
+            keep_monthly: number;
+            /**
+             * Keep Weekly
+             * @default 4
+             */
+            keep_weekly: number;
+            /**
+             * Monthly Day
+             * @default 1
+             */
+            monthly_day: number;
+            /**
+             * Weekly Day
+             * @default 7
+             */
+            weekly_day: number;
+        };
         /**
          * BannerOut
          * @description Public shape: only what the storefront needs.
@@ -3111,6 +3337,28 @@ export interface components {
             category_id: string | null;
             /** Product Ids */
             product_ids: string[];
+        };
+        /**
+         * BulkReprocessIn
+         * @description Either `image_ids`, or `all_matching` with the same filters as the list.
+         */
+        BulkReprocessIn: {
+            /**
+             * All Matching
+             * @default false
+             */
+            all_matching: boolean;
+            /** Image Ids */
+            image_ids?: string[] | null;
+            /**
+             * Include Inactive
+             * @default false
+             */
+            include_inactive: boolean;
+            processing_status?: components["schemas"]["ProcessingStatus"] | null;
+            /** Product Id */
+            product_id?: string | null;
+            quality_status?: components["schemas"]["QualityStatus"] | null;
         };
         /** BulkResult */
         BulkResult: {
@@ -3358,6 +3606,13 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** GoogleLoginIn */
+        GoogleLoginIn: {
+            /** Credential */
+            credential: string;
+            /** Nonce */
+            nonce?: string | null;
         };
         /** ImageAdminOut */
         ImageAdminOut: {
@@ -4081,7 +4336,7 @@ export interface components {
         /** PasswordChangeIn */
         PasswordChangeIn: {
             /** Current Password */
-            current_password: string;
+            current_password?: string | null;
             /** New Password */
             new_password: string;
         };
@@ -4336,6 +4591,8 @@ export interface components {
         ProfileUpdateIn: {
             /** Full Name */
             full_name?: string | null;
+            /** Phone */
+            phone?: string | null;
         };
         /**
          * ProviderCreate
@@ -5272,8 +5529,18 @@ export interface components {
         UserOut: {
             /** Email */
             email: string;
+            /**
+             * Email Verified
+             * @default false
+             */
+            email_verified: boolean;
             /** Full Name */
             full_name: string | null;
+            /**
+             * Has Password
+             * @default true
+             */
+            has_password: boolean;
             /**
              * Id
              * Format: uuid
@@ -5281,6 +5548,13 @@ export interface components {
             id: string;
             /** Is Active */
             is_active: boolean;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Providers
+             * @default []
+             */
+            providers: string[];
             /**
              * Roles
              * @default []
@@ -6075,6 +6349,120 @@ export interface operations {
             };
         };
     };
+    get_backup_settings_api_v1_admin_backups_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupSettings"];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_backup_settings_api_v1_admin_backups_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupSettings"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_backup_api_v1_admin_backups__kind___stamp__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                stamp: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_banners_api_v1_admin_banners_get: {
         parameters: {
             query?: {
@@ -6587,6 +6975,50 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reprocess_images_api_v1_admin_images_reprocess_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReprocessIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Error (any 4xx/5xx) */
@@ -9856,6 +10288,48 @@ export interface operations {
             };
         };
     };
+    google_login_api_v1_auth_google_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleLoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPair"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     login_api_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -11472,6 +11946,159 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__api__v1__public__stores__StoreOut"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_addresses_api_v1_users_addresses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressOut"][];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_address_api_v1_users_addresses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressOut"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_address_api_v1_users_addresses__address_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error (any 4xx/5xx) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_address_api_v1_users_addresses__address_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressOut"];
                 };
             };
             /** @description Validation error */
