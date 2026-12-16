@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2Icon, ImagePlusIcon, XIcon } from "lucide-react";
@@ -14,7 +15,14 @@ import { useAccount } from "@/features/account/hooks";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import { MAX_IMAGE_MB, MAX_REVIEW_IMAGES, type ReviewFormValues, reviewSchema } from "@/schemas/review.schema";
-import { submitReview, uploadReviewImage, type MyReview } from "@/services/review.service";
+import {
+  deleteReview,
+  getMyReview,
+  submitReview,
+  updateReview,
+  uploadReviewImage,
+  type MyReview,
+} from "@/services/review.service";
 
 function Thumb({ file }: { file: File }) {
   const url = useMemo(() => URL.createObjectURL(file), [file]);
@@ -29,6 +37,13 @@ export function WriteReview({ productId, className }: { productId: string; class
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAccount();
+  const qc = useQueryClient();
+  const key = ["account", "review", productId] as const;
+  const { data: mine } = useQuery({ queryKey: key, queryFn: () => getMyReview(productId), enabled: !!user, retry: false });
+  const editing = !!mine;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [result, setResult] = useState<"saved" | "deleted" | null>(null);
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(0);
   const [files, setFiles] = useState<File[]>([]);
@@ -37,6 +52,7 @@ export function WriteReview({ productId, className }: { productId: string; class
   const [done, setDone] = useState<MyReview | null>(null);
   const [uploadFailed, setUploadFailed] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
+  const existing = mine?.images.length ?? 0;
 
   const {
     register,
@@ -57,6 +73,12 @@ export function WriteReview({ productId, className }: { productId: string; class
     if (user === undefined) return;
     if (user === null) return router.push(routes.login(pathname));
     setDone(null);
+    setResult(null);
+    setError(null);
+    setConfirmDelete(false);
+    setFiles([]);
+    setFileError(null);
+    reset(mine ? { rating: mine.rating, title: mine.title ?? "", body: mine.body } : { title: "", body: "" });
     setOpen(true);
   };
 
@@ -67,7 +89,7 @@ export function WriteReview({ productId, className }: { productId: string; class
     for (const f of Array.from(list)) {
       if (!f.type.startsWith("image/")) setFileError("Only image files can be added.");
       else if (f.size > MAX_IMAGE_MB * 1024 * 1024) setFileError(`Each photo must be under ${MAX_IMAGE_MB} MB.`);
-      else if (next.length >= MAX_REVIEW_IMAGES) setFileError(`You can add up to ${MAX_REVIEW_IMAGES} photos.`);
+      else if (next.length + existing >= MAX_REVIEW_IMAGES) setFileError(`You can add up to ${MAX_REVIEW_IMAGES} photos.`);
       else next.push(f);
     }
     setFiles(next);
@@ -77,7 +99,7 @@ export function WriteReview({ productId, className }: { productId: string; class
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
     try {
-      const review = await submitReview(productId, values);
+      const review = mine ? await updateReview(mine.id, values) : await submitReview(productId, values);
       let failed = false;
       for (const file of files) {
         try {
@@ -88,14 +110,34 @@ export function WriteReview({ productId, className }: { productId: string; class
       }
       setUploadFailed(failed);
       setDone(review);
-      reset({ title: "", body: "" });
+      setResult("saved");
       setFiles([]);
+      qc.setQueryData(key, review);
+      void qc.invalidateQueries({ queryKey: key });
       router.refresh();
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return router.push(routes.login(pathname));
       setError(err instanceof ApiError && err.status < 500 ? err.message : "Something went wrong. Please try again.");
     }
   });
+
+  const onDelete = async () => {
+    if (!mine) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await deleteReview(mine.id);
+      qc.setQueryData(key, null);
+      setDone(mine);
+      setResult("deleted");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof ApiError && err.status < 500 ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setDeleting(false);
+      setConfirmDelete(false);
+    }
+  };
 
   return (
     <>
@@ -107,7 +149,7 @@ export function WriteReview({ productId, className }: { productId: string; class
           className,
         )}
       >
-        Write a Review
+        {editing ? "Edit your review" : "Write a Review"}
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -115,11 +157,15 @@ export function WriteReview({ productId, className }: { productId: string; class
           {done ? (
             <div className="grid justify-items-center gap-3 py-6 text-center">
               <CheckCircle2Icon className="size-12 text-brand" />
-              <DialogTitle className="text-xl font-semibold text-ink">Thanks for your review!</DialogTitle>
+              <DialogTitle className="text-xl font-semibold text-ink">
+                {result === "deleted" ? "Review deleted" : editing && done.edited_at ? "Review updated" : "Thanks for your review!"}
+              </DialogTitle>
               <DialogDescription className="text-sm text-ink-muted">
-                {done.status === "approved"
-                  ? "It will appear on this page shortly."
-                  : "It will show up as soon as our team has had a look."}
+                {result === "deleted"
+                  ? "Your review has been removed."
+                  : done.status === "approved"
+                    ? "It will appear on this page shortly."
+                    : "It will show up as soon as our team has had a look."}
               </DialogDescription>
               {uploadFailed && (
                 <p className="text-xs text-sale">Some photos could not be uploaded, but your review was saved.</p>
@@ -131,11 +177,23 @@ export function WriteReview({ productId, className }: { productId: string; class
           ) : (
             <form onSubmit={onSubmit} noValidate className="grid gap-5">
               <DialogHeader>
-                <DialogTitle className="text-xl font-semibold text-ink">Write a review</DialogTitle>
+                <DialogTitle className="text-xl font-semibold text-ink">
+                  {editing ? "Edit your review" : "Write a review"}
+                </DialogTitle>
                 <DialogDescription className="text-sm text-ink-muted">
-                  Share what you thought. Reviews from buyers are marked as verified.
+                  {editing
+                    ? "Update your rating or what you wrote."
+                    : "Share what you thought. Reviews from buyers are marked as verified."}
                 </DialogDescription>
               </DialogHeader>
+
+              {mine && mine.status !== "approved" && (
+                <p className="rounded-md bg-surface px-3 py-2 text-xs text-ink-muted">
+                  {mine.status === "pending"
+                    ? "Your review is waiting for approval. Editing it sends it for a fresh check."
+                    : "This review is not visible on the product page."}
+                </p>
+              )}
 
               <div>
                 <p className="mb-2 text-sm font-medium text-ink">Your rating</p>
@@ -182,6 +240,12 @@ export function WriteReview({ productId, className }: { productId: string; class
 
               <div>
                 <div className="flex flex-wrap gap-2">
+                  {mine?.images.map((img) => (
+                    <div key={img.id} className="size-16 overflow-hidden rounded-md bg-surface">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={img.url} alt="Your photo" className="size-full object-cover" />
+                    </div>
+                  ))}
                   {files.map((f, i) => (
                     <div key={`${f.name}-${i}`} className="relative size-16 overflow-hidden rounded-md bg-surface">
                       <Thumb file={f} />
@@ -195,7 +259,7 @@ export function WriteReview({ productId, className }: { productId: string; class
                       </button>
                     </div>
                   ))}
-                  {files.length < MAX_REVIEW_IMAGES && (
+                  {files.length + existing < MAX_REVIEW_IMAGES && (
                     <button
                       type="button"
                       onClick={() => picker.current?.click()}
@@ -215,7 +279,7 @@ export function WriteReview({ productId, className }: { productId: string; class
                   onChange={(e) => addFiles(e.target.files)}
                 />
                 <p className={cn("mt-1.5 text-xs", fileError ? "text-sale" : "text-ink-muted")}>
-                  {fileError ?? `Photos are optional: up to ${MAX_REVIEW_IMAGES}, ${MAX_IMAGE_MB} MB each.`}
+                  {fileError ?? `Photos are optional: up to ${MAX_REVIEW_IMAGES} in total, ${MAX_IMAGE_MB} MB each.`}
                 </p>
               </div>
 
@@ -229,8 +293,35 @@ export function WriteReview({ productId, className }: { productId: string; class
                 disabled={isSubmitting}
                 className="h-12.5 w-full rounded-md bg-brand text-base font-medium text-white"
               >
-                {isSubmitting ? "Submitting…" : "Submit review"}
+                {isSubmitting ? "Saving…" : editing ? "Save changes" : "Submit review"}
               </Button>
+              {editing &&
+                (confirmDelete ? (
+                  <div className="flex items-center justify-between gap-3 rounded-md bg-sale-soft px-3 py-2.5 text-sm">
+                    <span className="text-sale">Delete this review for good?</span>
+                    <span className="flex gap-2">
+                      <button type="button" onClick={() => setConfirmDelete(false)} className="font-medium text-ink-muted">
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onDelete}
+                        disabled={deleting}
+                        className="font-semibold text-sale disabled:opacity-60"
+                      >
+                        {deleting ? "Deleting…" : "Yes, delete"}
+                      </button>
+                    </span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="text-center text-sm font-medium text-sale hover:underline"
+                  >
+                    Delete review
+                  </button>
+                ))}
             </form>
           )}
         </DialogContent>

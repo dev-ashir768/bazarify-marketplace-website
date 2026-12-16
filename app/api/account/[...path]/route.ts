@@ -25,7 +25,8 @@ const ALLOWED = [
   /^users\/(profile|addresses|orders|wishlist)(\/|$)/,
   /^checkout\/(quote|orders|cities)$/,
   /^orders\/track$/,
-  /^products\/[0-9a-f-]{36}\/reviews$/,
+  /^products\/[0-9a-f-]{36}\/reviews(\/mine)?$/,
+  /^reviews\/[0-9a-f-]{36}$/,
   /^reviews\/[0-9a-f-]{36}\/images$/,
   /^auth\/(forgot-password|reset-password)$/,
 ];
