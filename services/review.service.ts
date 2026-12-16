@@ -29,3 +29,6 @@ export const updateReview = (reviewId: string, data: { rating: number; title?: s
   });
 
 export const deleteReview = (reviewId: string) => call<void>(`/reviews/${reviewId}`, { method: "DELETE" });
+
+export const deleteReviewImage = (reviewId: string, imageId: string) =>
+  call<void>(`/reviews/${reviewId}/images/${imageId}`, { method: "DELETE" });

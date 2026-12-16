@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { MAX_IMAGE_MB, MAX_REVIEW_IMAGES, type ReviewFormValues, reviewSchema } from "@/schemas/review.schema";
 import {
   deleteReview,
+  deleteReviewImage,
   getMyReview,
   submitReview,
   updateReview,
@@ -42,6 +43,7 @@ export function WriteReview({ productId, className }: { productId: string; class
   const { data: mine } = useQuery({ queryKey: key, queryFn: () => getMyReview(productId), enabled: !!user, retry: false });
   const editing = !!mine;
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [removed, setRemoved] = useState<string[]>([]);
   const [deleting, setDeleting] = useState(false);
   const [result, setResult] = useState<"saved" | "deleted" | null>(null);
   const [open, setOpen] = useState(false);
@@ -52,7 +54,8 @@ export function WriteReview({ productId, className }: { productId: string; class
   const [done, setDone] = useState<MyReview | null>(null);
   const [uploadFailed, setUploadFailed] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
-  const existing = mine?.images.length ?? 0;
+  const kept = mine?.images.filter((i) => !removed.includes(i.id)) ?? [];
+  const existing = kept.length;
 
   const {
     register,
@@ -77,6 +80,7 @@ export function WriteReview({ productId, className }: { productId: string; class
     setError(null);
     setConfirmDelete(false);
     setFiles([]);
+    setRemoved([]);
     setFileError(null);
     reset(mine ? { rating: mine.rating, title: mine.title ?? "", body: mine.body } : { title: "", body: "" });
     setOpen(true);
@@ -101,6 +105,13 @@ export function WriteReview({ productId, className }: { productId: string; class
     try {
       const review = mine ? await updateReview(mine.id, values) : await submitReview(productId, values);
       let failed = false;
+      for (const id of removed) {
+        try {
+          await deleteReviewImage(review.id, id);
+        } catch {
+          failed = true;
+        }
+      }
       for (const file of files) {
         try {
           await uploadReviewImage(review.id, file);
@@ -112,6 +123,7 @@ export function WriteReview({ productId, className }: { productId: string; class
       setDone(review);
       setResult("saved");
       setFiles([]);
+      setRemoved([]);
       qc.setQueryData(key, review);
       void qc.invalidateQueries({ queryKey: key });
       router.refresh();
@@ -168,7 +180,7 @@ export function WriteReview({ productId, className }: { productId: string; class
                     : "It will show up as soon as our team has had a look."}
               </DialogDescription>
               {uploadFailed && (
-                <p className="text-xs text-sale">Some photos could not be uploaded, but your review was saved.</p>
+                <p className="text-xs text-sale">Some photo changes could not be saved, but your review was.</p>
               )}
               <Button onClick={() => setOpen(false)} className="mt-2 h-12 rounded-md bg-brand px-8 text-white">
                 Done
@@ -240,10 +252,18 @@ export function WriteReview({ productId, className }: { productId: string; class
 
               <div>
                 <div className="flex flex-wrap gap-2">
-                  {mine?.images.map((img) => (
-                    <div key={img.id} className="size-16 overflow-hidden rounded-md bg-surface">
+                  {kept.map((img) => (
+                    <div key={img.id} className="relative size-16 overflow-hidden rounded-md bg-surface">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={img.url} alt="Your photo" className="size-full object-cover" />
+                      <button
+                        type="button"
+                        aria-label="Remove photo"
+                        onClick={() => setRemoved([...removed, img.id])}
+                        className="absolute top-0.5 right-0.5 grid size-5 place-items-center rounded-full bg-black/60 text-white"
+                      >
+                        <XIcon className="size-3" />
+                      </button>
                     </div>
                   ))}
                   {files.map((f, i) => (
