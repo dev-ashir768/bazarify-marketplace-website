@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
 
 import { OutlinedInput } from "@/components/shared/outlined-field";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import { type AuthFormValues, signInSchema, signUpSchema } from "@/schemas/auth.schema";
 import { signInWithPassword, signUp } from "@/services/account.service";
 
 import { useSetSession } from "../hooks";
@@ -26,34 +29,43 @@ export function AuthForm({ next }: { next?: string }) {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fields, setFields] = useState<Record<string, string>>({});
   const target = safeNext(next);
+  const form = useForm<AuthFormValues>({
+    resolver: zodResolver(mode === "in" ? signInSchema : signUpSchema),
+    mode: "onTouched",
+    defaultValues: { name: "", email: "", password: "" },
+  });
+  const { register, handleSubmit, setError: setFieldError, clearErrors, formState } = form;
+  const errors = formState.errors;
 
   const done = () => router.replace(target);
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    const email = String(d.get("email") ?? "").trim();
-    const password = String(d.get("password") ?? "");
+  const switchMode = (m: "in" | "up") => {
+    setMode(m);
+    setError(null);
+    clearErrors();
+  };
+
+  const onSubmit = handleSubmit(async ({ name, email, password }) => {
     setBusy(true);
     setError(null);
-    setFields({});
     try {
       const me =
         mode === "in"
           ? await signInWithPassword(email, password)
-          : await signUp({ email, password, full_name: String(d.get("name") ?? "").trim() || undefined });
+          : await signUp({ email, password, full_name: name?.trim() || undefined });
       setSession(me);
       done();
     } catch (err) {
       if (err instanceof ApiError) {
-        setFields(err.fields ?? {});
+        for (const [field, message] of Object.entries(err.fields ?? {})) {
+          if (field === "email" || field === "password") setFieldError(field, { message });
+        }
         setError(err.status < 500 ? err.message : "Something went wrong. Please try again.");
       } else setError("Something went wrong. Please try again.");
       setBusy(false);
     }
-  };
+  });
 
   return (
     <section className="mx-auto mt-6 max-w-md overflow-hidden rounded-3xl bg-surface">
@@ -66,11 +78,7 @@ export function AuthForm({ next }: { next?: string }) {
               type="button"
               role="tab"
               aria-selected={mode === m}
-              onClick={() => {
-                setMode(m);
-                setError(null);
-                setFields({});
-              }}
+              onClick={() => switchMode(m)}
               className={cn("h-10 rounded-full transition-colors", mode === m ? "bg-brand text-white" : "text-ink-muted hover:text-ink")}
             >
               {m === "in" ? "Sign in" : "Create account"}
@@ -92,19 +100,17 @@ export function AuthForm({ next }: { next?: string }) {
           </div>
         )}
 
-        <form onSubmit={onSubmit} className="space-y-4">
-          {mode === "up" && <OutlinedInput label="Full name" name="name" autoComplete="name" maxLength={100} className="[&_input]:bg-white" />}
-          <OutlinedInput label="Email" name="email" type="email" required autoComplete="email" error={fields.email} />
+        <form onSubmit={onSubmit} noValidate className="space-y-4">
+          {mode === "up" && <OutlinedInput label="Full name" autoComplete="name" maxLength={100} error={errors.name?.message} className="[&_input]:bg-white" {...register("name")} />}
+          <OutlinedInput label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
           <div className="relative">
             <OutlinedInput
               label="Password"
-              name="password"
               type={show ? "text" : "password"}
-              required
-              minLength={mode === "up" ? 8 : undefined}
               autoComplete={mode === "in" ? "current-password" : "new-password"}
-              error={fields.password}
+              error={errors.password?.message}
               className="[&_input]:pr-12"
+              {...register("password")}
             />
             <button
               type="button"
@@ -115,7 +121,9 @@ export function AuthForm({ next }: { next?: string }) {
               {show ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
             </button>
           </div>
-          {mode === "up" && <p className="-mt-2 text-xs text-ink-muted">At least 8 characters.</p>}
+          {mode === "up" && !errors.password && (
+            <p className="-mt-2 text-xs text-ink-muted">At least 8 characters, with a letter and a number.</p>
+          )}
           {error && (
             <p role="alert" className="rounded-md bg-sale-soft px-3 py-2 text-sm text-sale">
               {error}
