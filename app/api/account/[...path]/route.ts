@@ -22,7 +22,7 @@ import {
  * handlers, and nothing else of the API is exposed through here.
  */
 const ALLOWED = [
-  /^users\/(profile|addresses|orders)(\/|$)/,
+  /^users\/(profile|addresses|orders|wishlist)(\/|$)/,
   /^checkout\/(quote|orders|cities)$/,
   /^orders\/track$/,
   /^auth\/(forgot-password|reset-password)$/,

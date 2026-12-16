@@ -84,7 +84,7 @@ export function AuthForm({ next }: { next?: string }) {
       </aside>
 
       <div className="flex items-center justify-center p-5 sm:p-10">
-      <div className="w-full max-w-[400px] space-y-6">
+      <div className="w-full max-w-100 space-y-6">
         <div className="grid grid-cols-2 rounded-full bg-white p-1 text-sm font-medium" role="tablist">
           {(["in", "up"] as const).map((m) => (
             <button

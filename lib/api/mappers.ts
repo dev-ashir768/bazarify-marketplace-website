@@ -94,7 +94,11 @@ export function mapDetail(p: Schemas["ProductDetail"]): ProductWithStore {
     rating: { average: round1(p.rating_avg), count: p.review_count },
     soldCount: 0,
     category: p.category ? { name: p.category.name, path: p.category.path } : null,
-    sizes: variants.length > 1 ? variants.map((v) => v.label) : undefined,
+    // Unique labels only — duplicate option text across variants must not produce React key clashes.
+    sizes: (() => {
+      const labels = [...new Set(variants.map((v) => v.label))];
+      return labels.length > 1 ? labels : undefined;
+    })(),
     variants,
     inStock: variants.some((v) => v.inStock),
     description: p.description ?? "",

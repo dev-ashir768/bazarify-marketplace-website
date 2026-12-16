@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { HeartIcon, ShoppingCartIcon, UserIcon } from "lucide-react";
 
 import { routes } from "@/config/routes";
+import { Avatar } from "@/features/account/components/avatar";
 import { useAccount } from "@/features/account/hooks";
 import { selectCartCount, useCartStore } from "@/features/cart/cart-store";
 import { useWishlistStore } from "@/features/wishlist/wishlist-store";
@@ -41,7 +42,7 @@ function HeaderLinks({ pathname }: { pathname: string | null }) {
 
   const links = [
     user
-      ? { href: routes.account, label: firstName || "Account", Icon: UserIcon, count: 0 }
+      ? { href: routes.account, label: firstName || "Account", Icon: UserIcon, count: 0, avatar: user }
       : { href: routes.login(), label: "Sign in", Icon: UserIcon, count: 0 },
     { href: routes.wishlist, label: "Wishlist", Icon: HeartIcon, count: wishlistCount },
     { href: routes.cart, label: "My Cart", Icon: ShoppingCartIcon, count: cartCount },
@@ -49,7 +50,7 @@ function HeaderLinks({ pathname }: { pathname: string | null }) {
 
   return (
     <nav aria-label="Account" className="flex items-center gap-0.5">
-      {links.map(({ href, label, Icon, count }) => {
+      {links.map(({ href, label, Icon, count, avatar }) => {
         const active = pathname === href;
         return (
           <Link
@@ -62,7 +63,7 @@ function HeaderLinks({ pathname }: { pathname: string | null }) {
             )}
           >
             <span className="relative">
-              <Icon className="size-5" strokeWidth={1.75} />
+              {avatar ? <Avatar user={avatar} className="size-7" /> : <Icon className="size-5" strokeWidth={1.75} />}
               <CountBadge count={count} />
             </span>
             <span className="hidden lg:inline">{label}</span>

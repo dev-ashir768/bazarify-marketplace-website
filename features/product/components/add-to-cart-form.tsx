@@ -19,13 +19,33 @@ type AddToCartFormProps = {
   onAdded?: () => void;
 };
 
+function bestVariantForLabel(
+  variants: NonNullable<ProductWithStore["variants"]>,
+  label: string | undefined,
+) {
+  const matches = label ? variants.filter((v) => v.label === label) : [];
+  return (
+    matches.find((v) => v.inStock) ??
+    matches[0] ??
+    variants.find((v) => v.inStock) ??
+    variants[0]
+  );
+}
+
 export function AddToCartForm({ product, onAdded }: AddToCartFormProps) {
   const router = useRouter();
   const variants = product.variants ?? [];
-  const [size, setSize] = useState((variants.find((v) => v.inStock) ?? variants[0])?.label);
+  // Prefer product.sizes (already unique from mapper); fall back to unique labels from variants.
+  const sizeOptions = [
+    ...new Set(product.sizes?.length ? product.sizes : variants.map((v) => v.label)),
+  ].filter(Boolean);
+  const showSizes = sizeOptions.length > 1;
+  const [size, setSize] = useState(
+    () => bestVariantForLabel(variants, undefined)?.label ?? sizeOptions[0],
+  );
   const [quantity, setQuantity] = useState(1);
   const addItem = useCartStore((state) => state.add);
-  const variant = variants.find((v) => v.label === size) ?? variants[0];
+  const variant = bestVariantForLabel(variants, size);
   const available = Boolean(variant?.inStock);
 
   const addToCart = () => {
@@ -38,25 +58,28 @@ export function AddToCartForm({ product, onAdded }: AddToCartFormProps) {
 
   return (
     <div className="space-y-5">
-      {product.sizes && product.sizes.length > 0 && (
+      {showSizes && (
         <fieldset>
           <legend className="mb-3 text-sm text-ink-muted uppercase">Size:</legend>
           <div className="flex flex-wrap gap-2.5">
-            {product.sizes.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={size === option}
-                disabled={!variants.find((v) => v.label === option)?.inStock}
-                onClick={() => setSize(option)}
-                className={cn(
-                  "inline-flex h-12.5 min-w-12.5 items-center justify-center rounded-full border border-transparent bg-surface px-4 text-base whitespace-nowrap text-ink uppercase transition-colors hover:border-brand/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through",
-                  size === option && "border-brand text-brand",
-                )}
-              >
-                {option}
-              </button>
-            ))}
+            {sizeOptions.map((option) => {
+              const optionVariant = bestVariantForLabel(variants, option);
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={size === option}
+                  disabled={!optionVariant?.inStock}
+                  onClick={() => setSize(option)}
+                  className={cn(
+                    "inline-flex h-12.5 min-w-12.5 items-center justify-center rounded-full border border-transparent bg-surface px-4 text-base whitespace-nowrap text-ink uppercase transition-colors hover:border-brand/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through",
+                    size === option && "border-brand text-brand",
+                  )}
+                >
+                  {option}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
       )}

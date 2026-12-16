@@ -9,6 +9,8 @@ type WishlistState = {
   ids: string[];
   toggle: (productId: string) => void;
   remove: (productId: string) => void;
+  /** Replace the whole list (used when it is synced with the account). */
+  setAll: (ids: string[]) => void;
 };
 
 export const useWishlistStore = create<WishlistState>()(
@@ -21,6 +23,7 @@ export const useWishlistStore = create<WishlistState>()(
             ? state.ids.filter((id) => id !== productId)
             : [...state.ids, productId],
         })),
+      setAll: (ids) => set({ ids: [...new Set(ids)] }),
       remove: (productId) => set((state) => ({ ids: state.ids.filter((id) => id !== productId) })),
     }),
     {

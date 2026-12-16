@@ -51,3 +51,8 @@ export const deleteAddress = (id: string) => call<void>(`/users/addresses/${id}`
 export const listMyOrders = () => call<OrderRow[]>("/users/orders");
 export const getMyOrder = (number: string) =>
   call<Schemas["OrderOut"]>(`/users/orders/${encodeURIComponent(number)}`);
+
+/** Saved products of the signed-in shopper (product ids). */
+export const listWishlistIds = async () => (await call<{ id: string }[]>("/users/wishlist")).map((p) => p.id);
+export const addWishlist = (productId: string) => call<void>(`/users/wishlist/${productId}`, { method: "PUT" });
+export const removeWishlist = (productId: string) => call<void>(`/users/wishlist/${productId}`, { method: "DELETE" });

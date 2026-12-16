@@ -26,6 +26,7 @@ import {
   type Me,
 } from "@/services/account.service";
 
+import { Avatar } from "./avatar";
 import { accountKeys, useAccount, useSetSession, useSignOut } from "../hooks";
 
 const TABS = [
@@ -60,9 +61,12 @@ export function AccountView() {
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="space-y-4 rounded-3xl bg-surface p-5 lg:self-start">
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">{user.full_name || "Welcome"}</p>
-          <p className="truncate text-sm text-ink-muted">{user.email}</p>
+        <div className="flex items-center gap-3">
+          <Avatar user={user} className="size-12 text-lg" />
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-ink">{user.full_name || "Welcome"}</p>
+            <p className="truncate text-sm text-ink-muted">{user.email}</p>
+          </div>
         </div>
         <nav aria-label="Account" className="flex gap-1 lg:flex-col">
           {TABS.map(({ id, label, Icon }) => (
