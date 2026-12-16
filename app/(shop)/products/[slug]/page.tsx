@@ -67,7 +67,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
 async function ProductReviewsSlot({ productId }: { productId: string }) {
   const { reviews, breakdown } = await getProductReviews(productId);
-  return <ProductReviews reviews={reviews} breakdown={breakdown} />;
+  return <ProductReviews productId={productId} reviews={reviews} breakdown={breakdown} />;
 }
 
 async function RelatedSlot({ productId }: { productId: string }) {

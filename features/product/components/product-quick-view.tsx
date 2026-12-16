@@ -42,9 +42,15 @@ export function ProductQuickView({ product: listProduct, open, onOpenChange }: P
               )}
               <DialogTitle className="mt-1 text-xl font-semibold text-ink md:text-2xl">{product.name}</DialogTitle>
               <p className="mt-2 flex items-center gap-2 text-sm text-ink-muted">
-                <RatingStars value={product.rating.average} className="text-base" />
-                <span className="font-bold text-ink">{product.rating.average}</span>
-                <span>({product.rating.count})</span>
+                {product.rating.count > 0 ? (
+                  <>
+                    <RatingStars value={product.rating.average} className="text-base" />
+                    <span className="font-bold text-ink">{product.rating.average}</span>
+                    <span>({product.rating.count})</span>
+                  </>
+                ) : (
+                  <span>No reviews yet</span>
+                )}
                 {product.soldCount > 0 && (
                   <>
                     <span aria-hidden>·</span>

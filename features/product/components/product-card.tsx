@@ -105,11 +105,13 @@ export function ProductCard({ product, priority = false, tracking }: ProductCard
         <h3 className="line-clamp-1 text-ink-muted text-base">{product.name}</h3>
 
         <div className="flex items-center md:justify-between gap-2 text-base text-ink-muted">
-          <span className="flex items-center gap-1.5 xl:gap-2">
-            <RatingStars value={product.rating.average} className="text-base" />
-            <span className="font-bold text-ink">{product.rating.average}</span>
-            <span className="hidden 2xl:inline">({product.rating.count})</span>
-          </span>
+          {product.rating.count > 0 && (
+            <span className="flex items-center gap-1.5 xl:gap-2">
+              <RatingStars value={product.rating.average} className="text-base" />
+              <span className="font-bold text-ink">{product.rating.average}</span>
+              <span className="hidden 2xl:inline">({product.rating.count})</span>
+            </span>
+          )}
           {product.soldCount > 0 && <span className="shrink-0 text-sm">🔥 {product.soldCount} sold</span>}
         </div>
 

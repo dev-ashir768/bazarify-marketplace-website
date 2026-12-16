@@ -25,9 +25,15 @@ export function ProductInfo({ product }: ProductInfoProps) {
       <header>
         <h1 className="text-2xl font-semibold text-ink">{product.name}</h1>
         <p className="mt-3 flex items-center gap-2 text-sm text-ink-muted">
-          <RatingStars value={product.rating.average} className="text-lg" />
-          <span className="font-bold text-ink">{product.rating.average}</span>
-          <span>({product.rating.count})</span>
+          {product.rating.count > 0 ? (
+            <>
+              <RatingStars value={product.rating.average} className="text-lg" />
+              <span className="font-bold text-ink">{product.rating.average}</span>
+              <span>({product.rating.count})</span>
+            </>
+          ) : (
+            <span>No reviews yet</span>
+          )}
         </p>
         {product.store && (
           <p className="mt-3 text-sm text-ink-muted">
