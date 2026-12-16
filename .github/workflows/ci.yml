@@ -86,7 +86,7 @@ jobs:
       SECRET_KEY: ci-only-secret-key-not-used-anywhere-else-0123456789abcdef
       CREDENTIALS_ENCRYPTION_KEY: rQ1n0kq3cX5S7m1o3Xb1C2l3a4b5c6d7e8f9g0h1i2k=
       # Website
-      API_URL: http://localhost:8000/api/v1
+      API_URL: http://localhost:8003/api/v1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -107,8 +107,8 @@ jobs:
           PYTHONPATH=. uv run python scripts/seed_demo.py
           # Run from the venv, not `uv run`: a long-lived uv process keeps the uv cache locked and
           # setup-uv's post-job cache prune then times out.
-          nohup .venv/bin/uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
-          for _ in $(seq 1 30); do curl -sf http://localhost:8000/health && exit 0; sleep 1; done
+          nohup .venv/bin/uvicorn app.main:app --port 8003 > "$RUNNER_TEMP/api.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://localhost:8003/health && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/api.log"; exit 1
       - uses: pnpm/action-setup@v4
         with:
@@ -124,7 +124,7 @@ jobs:
         run: |
           nohup pnpm start --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
           for _ in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
-          slug="$(curl -sf 'http://localhost:8000/api/v1/products/search?limit=1' | jq -r '.items[0].slug')"
+          slug="$(curl -sf 'http://localhost:8003/api/v1/products/search?limit=1' | jq -r '.items[0].slug')"
           fail=0
           for page in / "/search?q=gadget" "/products/$slug" /cart /wishlist /track-order /api/v1/categories; do
             code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$page")"

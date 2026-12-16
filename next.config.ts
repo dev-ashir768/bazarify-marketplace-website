@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const API_URL = (process.env.API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+const API_URL = (process.env.API_URL ?? "http://localhost:8003/api/v1").replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   // Browser calls and backend media (/api/v1/media/...) go through our own origin: no CORS,

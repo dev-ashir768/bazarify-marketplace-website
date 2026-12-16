@@ -6,7 +6,7 @@ export type Schemas = components["schemas"];
  * Backend base URL. On the server we call the API directly; in the browser we go through
  * the `/api/v1` rewrite in next.config.ts, so there is no CORS and no API host in the bundle.
  */
-const SERVER_API = (process.env.API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+const SERVER_API = (process.env.API_URL ?? "http://localhost:8003/api/v1").replace(/\/$/, "");
 const base = () => (typeof window === "undefined" ? SERVER_API : "/api/v1");
 
 /** Backend error shape: { error: { code, message, request_id, fields? } }. */
@@ -15,7 +15,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
-    readonly fields?: Record<string, string>,
+    readonly fields?: Record<string, string>, 
   ) {
     super(message);
     this.name = "ApiError";

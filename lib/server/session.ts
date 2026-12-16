@@ -8,7 +8,7 @@ import type { NextResponse } from "next/server";
  * /api/account/<api path>, which adds the access token server-side and refreshes it when it expires.
  * (Cookie names differ from the portal's: on localhost both apps share cookies across ports.)
  */
-export const API_URL = (process.env.API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+export const API_URL = (process.env.API_URL ?? "http://localhost:8003/api/v1").replace(/\/$/, "");
 
 export const ACCESS_COOKIE = "bzs_at";
 export const REFRESH_COOKIE = "bzs_rt";
