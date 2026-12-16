@@ -5,8 +5,18 @@ import { Logo } from "./logo";
 import { MobileSearch } from "./mobile-search";
 import { SearchBar } from "./search-bar";
 
+/** Only the mobile search dropdown needs categories, so an API outage must not fail `next build`. */
+async function headerCategories() {
+  try {
+    return await getCategories();
+  } catch (e) {
+    if (process.env.NEXT_PHASE === "phase-production-build") return [];
+    throw e;
+  }
+}
+
 export async function SiteHeader() {
-  const categories = await getCategories();
+  const categories = await headerCategories();
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-[0_4px_25px_rgba(0,0,0,0.05)]">
