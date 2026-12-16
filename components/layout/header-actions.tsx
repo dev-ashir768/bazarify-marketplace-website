@@ -41,11 +41,11 @@ function HeaderLinks({ pathname }: { pathname: string | null }) {
   const firstName = (user?.full_name ?? user?.email ?? "").split(/[\s@]/)[0];
 
   const links = [
-    user
-      ? { href: routes.account, label: firstName || "Account", Icon: UserIcon, count: 0, avatar: user }
-      : { href: routes.login(), label: "Sign in", Icon: UserIcon, count: 0 },
     { href: routes.wishlist, label: "Wishlist", Icon: HeartIcon, count: wishlistCount },
     { href: routes.cart, label: "My Cart", Icon: ShoppingCartIcon, count: cartCount },
+    user
+    ? { href: routes.account, label: firstName || "Account", Icon: UserIcon, count: 0, avatar: user }
+    : { href: routes.login(), label: "Sign in", Icon: UserIcon, count: 0 },
   ];
 
   return (
