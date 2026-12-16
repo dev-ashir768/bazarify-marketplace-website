@@ -201,7 +201,7 @@ function Profile({ user }: { user: Me }) {
           className="grid max-w-xl gap-5"
         >
           <OutlinedInput label="Full name" name="name" defaultValue={user.full_name ?? ""} maxLength={100} autoComplete="name" />
-          <OutlinedInput label="Email" name="email" value={user.email} readOnly disabled />
+          <OutlinedInput label="Email" name="email" value={user.email} readOnly disabled title="Your email cannot be changed" />
           <OutlinedInput label="Mobile number" name="phone" type="tel" defaultValue={user.phone ?? ""} autoComplete="tel" placeholder="03001234567" />
           <p className="-mt-3 text-xs text-ink-muted">Used to prefill checkout and for delivery updates.</p>
           <Button type="submit" disabled={save.isPending} className="h-12 w-fit rounded-md bg-brand px-8 text-white">

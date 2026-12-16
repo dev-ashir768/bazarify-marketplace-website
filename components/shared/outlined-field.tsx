@@ -8,7 +8,7 @@ type BaseProps = {
 };
 
 export const outlinedControlClass =
-  "h-12.5 w-full bg-transparent px-4 text-sm text-ink outline-none placeholder:text-transparent focus:placeholder:text-ink-muted/60";
+  "h-12.5 w-full bg-transparent px-4 text-sm text-ink outline-none placeholder:text-transparent focus:placeholder:text-ink-muted/60 disabled:cursor-not-allowed disabled:rounded-md disabled:bg-ink/5 disabled:text-ink-muted";
 
 const floatedLabel = cn(
   "group-focus-within:top-2 group-focus-within:left-[18px] group-focus-within:text-xs",
