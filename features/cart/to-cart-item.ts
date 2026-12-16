@@ -16,5 +16,6 @@ export function toCartItem(
     price: variant.price,
     size: product.sizes ? variant.label : undefined,
     storeName: variant.store?.name ?? "Bazarify",
+    storeSlug: variant.store?.slug,
   };
 }

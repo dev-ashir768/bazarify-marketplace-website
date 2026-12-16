@@ -21,9 +21,8 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 }
 
 async function SearchPageBody({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
-  const { q, page: rawPage } = await searchParams;
+  const { q } = await searchParams;
   const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
-  const page = Math.max(1, Number(Array.isArray(rawPage) ? rawPage[0] : rawPage) || 1);
 
   if (!query) {
     return (
@@ -43,7 +42,7 @@ async function SearchPageBody({ searchParams }: Pick<PageProps<"/search">, "sear
     );
   }
 
-  return <SearchResults query={query} page={page} />;
+  return <SearchResults query={query} />;
 }
 
 function ResultsSkeleton() {

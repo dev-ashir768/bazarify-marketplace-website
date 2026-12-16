@@ -96,7 +96,16 @@ export function OrderPanel({ items, totals, estimated, problems, submitting, dis
             ))}
           </ul>
           <div className="space-y-2 border-t pt-4 text-xs text-ink-muted xl:text-sm">
-            <p className="font-semibold text-brand">Sold by {storeName}</p>
+            <p className="font-semibold text-brand">
+              Sold by{" "}
+              {lines[0]?.storeSlug ? (
+                <Link href={routes.store(lines[0].storeSlug)} className="underline-offset-2 hover:underline">
+                  {storeName}
+                </Link>
+              ) : (
+                storeName
+              )}
+            </p>
             <p className="flex items-center gap-2">
               <PackageIcon className="size-4" /> Delivered by: <Image src="/images/courier/postex.svg" alt="PostEx" width={60} height={40} />
             </p>

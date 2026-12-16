@@ -15,6 +15,8 @@ export type CartItem = {
   price: number;
   size?: string;
   storeName: string;
+  /** For the "Sold by" link; missing on lines added before links existed. */
+  storeSlug?: string;
   quantity: number;
 };
 

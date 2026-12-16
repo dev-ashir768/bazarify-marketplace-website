@@ -103,3 +103,11 @@ export async function getHomeBanners(): Promise<HomeBanners> {
     side: [map(res.side_top), map(res.side_bottom)],
   };
 }
+
+export async function getStore(slug: string): Promise<Store | null> {
+  "use cache";
+  cacheLife("shelf");
+  cacheTag("stores");
+  const res = await apiOrNull<Schemas["app__api__v1__public__stores__StoreOut"]>(`/stores/${encodeURIComponent(slug)}`);
+  return res ? mapStore(res) : null;
+}

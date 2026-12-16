@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { EyeIcon, EyeOffIcon, MapPinIcon, PackageCheckIcon, ZapIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 import { OutlinedInput } from "@/components/shared/outlined-field";
 import { Button } from "@/components/ui/button";
@@ -55,34 +55,8 @@ export function AuthForm({ next }: { next?: string }) {
     }
   };
 
-  const perks = [
-    { Icon: PackageCheckIcon, title: "Track every order", text: "See status and history in one place." },
-    { Icon: MapPinIcon, title: "Saved addresses", text: "Your delivery details, ready at checkout." },
-    { Icon: ZapIcon, title: "Faster checkout", text: "No retyping your name and phone." },
-  ];
-
   return (
-    <section className="mx-auto mt-6 grid max-w-4xl overflow-hidden rounded-3xl bg-surface lg:grid-cols-[2fr_3fr]">
-      <aside className="hidden flex-col justify-between gap-10 bg-brand p-10 text-white lg:flex">
-        <div className="space-y-3">
-          <h2 className="text-3xl leading-tight font-semibold">Shop smarter with your Bazarify account</h2>
-          <p className="text-sm text-white/75">Genuine products from trusted local stores, delivered to your door.</p>
-        </div>
-        <ul className="space-y-5">
-          {perks.map(({ Icon, title, text }) => (
-            <li key={title} className="flex gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15">
-                <Icon className="size-5" />
-              </span>
-              <span>
-                <span className="block text-sm font-semibold">{title}</span>
-                <span className="block text-sm text-white/75">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </aside>
-
+    <section className="mx-auto mt-6 max-w-md overflow-hidden rounded-3xl bg-surface">
       <div className="flex items-center justify-center p-5 sm:p-10">
       <div className="w-full max-w-100 space-y-6">
         <div className="grid grid-cols-2 rounded-full bg-white p-1 text-sm font-medium" role="tablist">

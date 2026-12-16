@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { cn } from "@/lib/utils";
 import { routes } from "@/config/routes";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { rememberListClick } from "@/lib/api/events";
@@ -31,6 +32,8 @@ export function ProductCard({ product, priority = false, tracking }: ProductCard
   const image = product.images[0];
   const rootRef = useRef<HTMLElement>(null);
   const sent = useRef(false);
+  const [loaded, setLoaded] = useState(false);
+  const [broken, setBroken] = useState(false);
 
   function trackClick() {
     if (!tracking || sent.current) return;
@@ -64,14 +67,25 @@ export function ProductCard({ product, priority = false, tracking }: ProductCard
       />
 
       <div className="relative aspect-250/291 overflow-hidden rounded-xl bg-surface">
-        {image && (
+        {image && !broken && (
           <Image
             src={image.url}
             alt={image.alt}
             fill
             priority={priority}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
             sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 23vw, (min-width: 768px) 31vw, 48vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            // Already in the browser cache (preloaded) => `complete` is true before React attaches onLoad.
+            ref={(el) => {
+              if (el?.complete && el.naturalWidth > 0) setLoaded(true);
+            }}
+            onLoad={() => setLoaded(true)}
+            onError={() => setBroken(true)}
+            className={cn(
+              "object-cover transition-[opacity,transform] duration-300 group-hover:scale-[1.03]",
+              loaded ? "opacity-100" : "opacity-0",
+            )}
           />
         )}
         <DiscountBadge

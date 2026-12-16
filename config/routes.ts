@@ -5,6 +5,7 @@ export const routes = {
   cart: "/cart",
   checkoutSuccess: (orderNumber: string, token?: string | null) =>
     `/checkout/success?order=${encodeURIComponent(orderNumber)}${token ? `&token=${encodeURIComponent(token)}` : ""}`,
+  store: (slug: string) => `/stores/${slug}`,
   wishlist: "/wishlist",
   login: (next?: string) => (next ? `/account/login?next=${encodeURIComponent(next)}` : "/account/login"),
   account: "/account",
