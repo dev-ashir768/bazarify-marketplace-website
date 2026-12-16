@@ -112,8 +112,8 @@ function inStockFirst(a: Schemas["OfferOut"], b: Schemas["OfferOut"]) {
   return out(a) - out(b);
 }
 
-export function mapCategory(c: Schemas["CategoryOut"]): Category {
-  return { id: c.id, slug: c.slug, path: c.path, name: c.name, parentId: c.parent_id };
+export function mapCategory(c: Schemas["CategoryWithCount"]): Category {
+  return { id: c.id, slug: c.slug, path: c.path, name: c.name, parentId: c.parent_id, itemCount: c.product_count };
 }
 
 export function mapStore(s: Schemas["app__api__v1__public__stores__StoreOut"]): Store {

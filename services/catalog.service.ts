@@ -64,7 +64,7 @@ export async function getCategories(): Promise<Category[]> {
   "use cache";
   cacheLife("shelf");
   cacheTag("categories");
-  const res = await api<Schemas["CategoryOut"][]>("/categories");
+  const res = await api<Schemas["CategoryWithCount"][]>("/categories", { query: { only_with_products: true } });
   return res.map(mapCategory);
 }
 
