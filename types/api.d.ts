@@ -3954,6 +3954,13 @@ export interface components {
             /** @default {} */
             price: components["schemas"]["PriceRange"];
         };
+        /** FeaturedProduct */
+        FeaturedProduct: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
         /** ForYouPreviewIn */
         ForYouPreviewIn: {
             /** Email */
@@ -4597,6 +4604,17 @@ export interface components {
          * @enum {string}
          */
         OrderStatus: "placed" | "processing" | "partially_shipped" | "shipped" | "partially_delivered" | "delivered" | "cancelled" | "action_required";
+        /** OrderedStore */
+        OrderedStore: {
+            /** Featured */
+            featured: components["schemas"]["FeaturedProduct"][];
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
         /** Page */
         Page: {
             /** Items */
@@ -5982,15 +6000,22 @@ export interface components {
          * @enum {string}
          */
         StockStatus: "in_stock" | "out_of_stock" | "unknown" | "discontinued";
+        /** StoreOrderEntry */
+        StoreOrderEntry: {
+            /** Products */
+            products?: string[];
+            /** Slug */
+            slug: string;
+        };
         /** StoreOrderIn */
         StoreOrderIn: {
-            /** Slugs */
-            slugs: string[];
+            /** Stores */
+            stores: components["schemas"]["StoreOrderEntry"][];
         };
         /** StoreOrderOut */
         StoreOrderOut: {
             /** Ordered */
-            ordered: components["schemas"]["app__api__v1__admin__store_order__StoreRef"][];
+            ordered: components["schemas"]["OrderedStore"][];
             /** Others */
             others: components["schemas"]["app__api__v1__admin__store_order__StoreRef"][];
         };
@@ -6373,6 +6398,8 @@ export interface components {
         };
         /** StoreRef */
         app__api__v1__admin__store_order__StoreRef: {
+            /** Id */
+            id: string;
             /** Name */
             name: string;
             /** Slug */
