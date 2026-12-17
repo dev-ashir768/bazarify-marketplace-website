@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Tags that catalog.service.ts attaches via cacheTag. Keep in sync with the API helper. */
-const ALLOWED = new Set(["stores", "catalog", "categories", "banners", "product", "reviews"]);
+const ALLOWED = new Set(["stores", "catalog", "categories", "banners", "promotions", "product", "reviews"]);
 
 /**
  * On-demand Data Cache bust for the storefront. Called by marketplace-apis after admin

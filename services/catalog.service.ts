@@ -111,3 +111,18 @@ export async function getStore(slug: string): Promise<Store | null> {
   const res = await apiOrNull<Schemas["app__api__v1__public__stores__StoreOut"]>(`/stores/${encodeURIComponent(slug)}`);
   return res ? mapStore(res) : null;
 }
+
+export type PromotionShelf = { id: string; title: string; items: ProductWithStore[] };
+
+/** Live promotions flagged "show on home" (e.g. "Ramadan Special"). Empty when none or on failure. */
+export async function getPromotionShelves(): Promise<PromotionShelf[]> {
+  "use cache";
+  cacheLife("browse");
+  cacheTag("promotions", "catalog");
+  try {
+    const shelves = await api<Schemas["PromotionShelf"][]>("/promotions/home");
+    return shelves.map((s) => ({ id: s.id, title: s.title, items: s.items.map(mapListItem) }));
+  } catch {
+    return [];
+  }
+}

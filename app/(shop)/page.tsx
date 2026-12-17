@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { HeroBanners } from "@/features/home/components/hero-banners";
 import { MarketplaceSection } from "@/features/home/components/marketplace-section";
 import { TrustBadges } from "@/features/home/components/trust-badges";
-import { getCategories, getHomeBanners, getStores, searchCatalog } from "@/services/catalog.service";
+import { ProductGrid } from "@/features/product/components/product-grid";
+import { getCategories, getHomeBanners, getPromotionShelves, getStores, searchCatalog } from "@/services/catalog.service";
 
 /** Below-the-fold personalization — own chunk, after marketplace. */
 const PersonalRows = dynamic(
@@ -24,6 +25,9 @@ export default function HomePage() {
       <Suspense fallback={<HeroSkeleton />}>
         <HomeHero />
       </Suspense>
+      <Suspense fallback={null}>
+        <PromotionShelves />
+      </Suspense>
       <Suspense fallback={<div aria-busy="true" className="h-96 animate-pulse rounded-3xl bg-surface" />}>
         <Marketplace />
       </Suspense>
@@ -41,6 +45,20 @@ async function HomeHero() {
       <TrustBadges />
     </HeroBanners>
   );
+}
+
+/** Admin-run seasonal shelves ("Ramadan Special"), above the marketplace. */
+async function PromotionShelves() {
+  const shelves = await getPromotionShelves();
+  return shelves.map((shelf) => (
+    <section key={shelf.id} aria-label={shelf.title} className="space-y-5 2xl:space-y-9">
+      <h2 className="text-2xl font-semibold text-ink xl:text-3xl 2xl:text-[34px]">{shelf.title}</h2>
+      <ProductGrid
+        products={shelf.items}
+        tracking={{ source: "home", context: { promotion_id: shelf.id } }}
+      />
+    </section>
+  ));
 }
 
 async function Marketplace() {
