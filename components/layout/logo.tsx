@@ -8,9 +8,11 @@ import { cn } from "@/lib/utils";
 type LogoProps = {
   variant?: "default" | "white";
   className?: string;
+  /** Size of the logo image itself (the header uses a smaller one on laptops). */
+  imageClassName?: string;
 };
 
-export function Logo({ variant = "default", className }: LogoProps) {
+export function Logo({ variant = "default", className, imageClassName }: LogoProps) {
   return (
     <Link href={routes.home} aria-label={`${siteConfig.name} home`} className={cn("inline-flex", className)}>
       <Image
@@ -19,6 +21,7 @@ export function Logo({ variant = "default", className }: LogoProps) {
         width={170}
         height={42}
         priority={variant === "default"}
+        className={cn(imageClassName)}
       />
     </Link>
   );

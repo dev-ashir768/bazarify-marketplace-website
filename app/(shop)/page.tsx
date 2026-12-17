@@ -20,7 +20,7 @@ const PAGE_SIZE = 15;
  */
 export default function HomePage() {
   return (
-    <div className="container space-y-6 py-6 md:space-y-10 md:py-8">
+    <div className="container space-y-6 py-6 md:space-y-8 md:py-8 2xl:space-y-10">
       <Suspense fallback={<HeroSkeleton />}>
         <HomeHero />
       </Suspense>

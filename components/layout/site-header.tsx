@@ -21,8 +21,8 @@ export async function SiteHeader() {
 
   return (
     <HeaderShell>
-      <div className="container flex h-16 items-center gap-4 md:h-20">
-        <Logo className="shrink-0" />
+      <div className="container flex h-16 items-center gap-4 md:h-16 2xl:h-20">
+        <Logo className="shrink-0" imageClassName="h-auto w-32 md:w-32 xl:w-36 2xl:w-42.5" />
         <SearchBar className="hidden min-w-0 md:mx-auto md:block md:max-w-170 md:flex-1" />
         <div className="ml-auto flex items-center md:ml-0">
           <MobileSearch

@@ -90,9 +90,9 @@ export function MarketplaceSection({ firstPage, stores, categories, pageSize = 1
     selectedName ?? (mode === "product" ? `Browse all ${categoryCount} Categories` : `Browse all ${storeCount} Stores`);
 
   return (
-    <section aria-labelledby="marketplace-heading" className="space-y-6 xl:space-y-9">
+    <section aria-labelledby="marketplace-heading" className="space-y-5 2xl:space-y-9">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h2 id="marketplace-heading" className="text-2xl font-semibold text-ink xl:text-[34px]">
+        <h2 id="marketplace-heading" className="text-2xl font-semibold text-ink xl:text-3xl 2xl:text-[34px]">
           Marketplace
         </h2>
 

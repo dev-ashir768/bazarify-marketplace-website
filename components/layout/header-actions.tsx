@@ -58,7 +58,7 @@ function HeaderLinks({ pathname }: { pathname: string | null }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex md:h-14.5 md:min-w-14.5 h-10 min-w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-ink transition-colors hover:bg-surface md:px-6 text-base",
+              "relative flex h-10 min-w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm text-ink transition-colors hover:bg-surface md:h-11 md:min-w-11 md:px-4 2xl:h-14.5 2xl:min-w-14.5 2xl:px-6 2xl:text-base",
               active && "bg-surface text-brand",
             )}
           >

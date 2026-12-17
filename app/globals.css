@@ -162,6 +162,17 @@
   html {
     @apply font-sans;
   }
+
+  /* Laptops (1024-1535 px of usable width, which is what a 13-16" screen with display scaling gives)
+     got the same sizes as a big desktop monitor, so everything looked oversized and the first screen
+     was all banner. Sizes are rem-based, so one root size scales the whole site together; big
+     screens (2xl, 1536 px+) keep the full size. Breakpoints are unaffected (media queries use the
+     browser's own 16 px). */
+  @media (min-width: 64rem) and (max-width: 95.99rem) {
+    html {
+      font-size: 14px;
+    }
+  }
 }
 
 @utility container {
