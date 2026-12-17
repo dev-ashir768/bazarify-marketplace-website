@@ -12,6 +12,7 @@ import type { Schemas } from "@/lib/api/client";
 import type { ProductWithStore } from "@/types/catalog";
 
 import { DiscountBadge, SavingsPill } from "./badges";
+import { NoImage } from "./no-image";
 import { PriceTag } from "./price-tag";
 import { ProductCardActions } from "./product-card-actions";
 import { RatingStars } from "./rating-stars";
@@ -67,6 +68,7 @@ export function ProductCard({ product, priority = false, tracking }: ProductCard
       />
 
       <div className="relative aspect-250/291 overflow-hidden rounded-xl bg-surface">
+        {(!image || broken) && <NoImage className="absolute inset-0" />}
         {image && !broken && (
           <Image
             src={image.url}

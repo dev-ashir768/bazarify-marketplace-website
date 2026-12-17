@@ -6,6 +6,8 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
+
+import { NoImage } from "./no-image";
 import type { ProductImage } from "@/types/catalog";
 
 type ProductGalleryProps = {
@@ -60,7 +62,7 @@ export function ProductGallery({ images: allImages, thumbnails = "side" }: Produ
     };
   }, [api]);
 
-  if (count === 0) return null;
+  if (count === 0) return <NoImage className="aspect-square rounded-xl" label="No image available" />;
 
   const arrow =
     "absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-[0_2px_10px_rgba(10,6,18,0.15)] backdrop-blur-sm transition-[transform,background-color,color] hover:scale-105 hover:bg-white hover:text-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none active:scale-95 2xl:size-11.5";
