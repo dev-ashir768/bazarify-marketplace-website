@@ -5830,6 +5830,8 @@ export interface components {
         SuggestResponse: {
             /** Categories */
             categories: string[];
+            /** Phrases */
+            phrases: string[];
             /** Products */
             products: components["schemas"]["SuggestProduct"][];
             /** Stores */
