@@ -8,6 +8,7 @@ import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/com
 import { cn } from "@/lib/utils";
 
 import { NoImage } from "./no-image";
+import { ZoomLens } from "./zoom-lens";
 import type { ProductImage } from "@/types/catalog";
 
 type ProductGalleryProps = {
@@ -121,7 +122,7 @@ export function ProductGallery({ images: allImages, thumbnails = "side" }: Produ
         <CarouselContent className="ml-0">
           {images.map((image, index) => (
             <CarouselItem key={image.url + index} className="pl-0">
-              <div className="relative aspect-622/572">
+              <ZoomLens src={image.url} className="aspect-622/572">
                 <Image
                   src={image.url}
                   alt={image.alt}
@@ -131,7 +132,7 @@ export function ProductGallery({ images: allImages, thumbnails = "side" }: Produ
                   className={photoClass}
                   onError={() => markBroken(image.url)}
                 />
-              </div>
+              </ZoomLens>
             </CarouselItem>
           ))}
         </CarouselContent>
